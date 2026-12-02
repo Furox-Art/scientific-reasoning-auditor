@@ -7,7 +7,9 @@ from typing import Any
 from sra.checks import (
     LIMITATIONS,
     METHODS,
+    REFERENCES,
     RESULTS,
+    _heading_matches,
     _norm_words,
     _section_entries,
     _jaccard,
@@ -191,7 +193,8 @@ def _edge_key_by_line(nodes: list[dict], node_type: str) -> dict[tuple[int | Non
 def _explicit_assumption_entries(document: ParsedDocument) -> list[dict]:
     entries = []
     for name, value in document.sections.items():
-        if name.lower().strip() in {"references", "bibliography", "kaynakça"}:
+        # Bibliography prose ("we assume normality") is not a manuscript assumption.
+        if _heading_matches(name, REFERENCES):
             continue
         section_entries = _sentences(value, document.section_start_lines.get(name, 1), name)
         entries.extend(item for item in section_entries if ASSUMPTION_MARKER.search(item["text"]))

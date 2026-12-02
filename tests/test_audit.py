@@ -1015,6 +1015,20 @@ class AuditTests(unittest.TestCase):
         ]
         self.assertEqual(len(assumption_nodes), 1)
 
+    def test_bibliography_text_never_supplies_assumption_nodes(self):
+        for heading in ("# 9. References", "# Literature cited", "# Bibliography"):
+            with self.subTest(heading=heading):
+                report = self.audit_text(
+                    "# Methods\nA protocol was specified.\n"
+                    "# Results\nThe outcome was stable.\n"
+                    f"{heading}\nSmith J. We assume normality of residuals. J Stat. 2020."
+                )
+                assumption_nodes = [
+                    node for node in report.reasoning_graph["nodes"]
+                    if node["node_type"] == "assumption"
+                ]
+                self.assertEqual(assumption_nodes, [])
+
     def test_graph_integrity_validator_detects_dangling_edges_and_cycles(self):
         from sra.graph import _edge_id
 
