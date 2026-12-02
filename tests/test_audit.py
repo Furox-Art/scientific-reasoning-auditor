@@ -1029,6 +1029,21 @@ class AuditTests(unittest.TestCase):
                 ]
                 self.assertEqual(assumption_nodes, [])
 
+    def test_past_tense_and_direction_verbs_extract_claims(self):
+        for conclusion in (
+            "Our data demonstrated that the intervention reduced blood pressure.",
+            "The intervention reduced blood pressure.",
+            "The intervention lowered blood pressure.",
+            "Blood pressure improved.",
+        ):
+            with self.subTest(conclusion=conclusion):
+                report = self.audit_text(
+                    "# Methods\nA randomized experiment was conducted.\n"
+                    "# Results\nThe intervention reduced blood pressure.\n"
+                    f"# Conclusion\n{conclusion}"
+                )
+                self.assertTrue(report.claim_evidence_candidates)
+
     def test_graph_integrity_validator_detects_dangling_edges_and_cycles(self):
         from sra.graph import _edge_id
 

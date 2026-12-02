@@ -46,9 +46,12 @@ CAUSAL = re.compile(
     r"etkisine neden)\b", re.IGNORECASE
 )
 CLAIM_MARKERS = re.compile(
-    r"\b(show|shows|demonstrate|demonstrates|indicate|indicates|suggest|suggests|"
-    r"support|supports|increased|decreased|elevated|higher|greater|exceeds?|exceeded|"
-    r"associated|correlated|causes?|caused|causing|"
+    r"\b(show(?:s|ed|n)?|demonstrate[sd]?|indicat(?:e|es|ed)|suggest(?:s|ed)?|"
+    r"support(?:s|ed)?|reveal(?:s|ed)?|report(?:s|ed)?|found|"
+    r"increas(?:e|es|ed|ing)|decreas(?:e|es|ed|ing)|elevat(?:e|es|ed)|higher|greater|"
+    r"reduc(?:e|es|ed|tion)|lower(?:s|ed|ing)?|improv(?:e|es|ed|ement)|"
+    r"declin(?:e|es|ed)|worsen(?:s|ed)?|exceed(?:s|ed)?|"
+    r"associated|correlat(?:e|es|ed)|causes?|caused|causing|"
     r"göstermektedir|ortaya koymaktadır|bulgular|artırdı|azalttı|ilişkilidir|"
     r"desteklemektedir|neden olur|yol açar)\b", re.IGNORECASE
 )
