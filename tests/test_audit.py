@@ -167,6 +167,31 @@ class AuditTests(unittest.TestCase):
             {finding.check_id for finding in directional_negated.findings},
         )
         self.assertEqual(_direction("The article described the protocol."), 0)
+
+    def test_because_is_not_treated_as_causal_language(self):
+        report = self.audit_text(
+            "# Methods\nThis was a cross-sectional observational survey study.\n"
+            "# Results\nExposure was associated with the measured outcome.\n"
+            "# Conclusion\nEstimates were imprecise because the sample was small."
+        )
+        ids = {finding.check_id for finding in report.findings}
+        self.assertNotIn("reasoning.causal_claim_observational_design", ids)
+        self.assertNotIn("reasoning.correlation_causation_review", ids)
+
+    def test_postposed_negation_is_not_read_as_an_affirmed_direction(self):
+        report = self.audit_text(
+            "# Methods\nA randomized experiment was conducted.\n"
+            "# Results\nThe intervention decreased the measured memory score.\n"
+            "# Conclusion\nAn increase was not observed in the measured memory score."
+        )
+        self.assertNotIn(
+            "reasoning.directional_contradiction",
+            {finding.check_id for finding in report.findings},
+        )
+        self.assertEqual(_direction("An increase was not observed in the measured score."), 0)
+        self.assertEqual(_direction("A decrease was never replicated."), 0)
+        self.assertEqual(_direction("An increase was not only significant but also large."), 1)
+        self.assertEqual(_direction("The increase was significant, and no adverse events occurred."), 1)
         self.assertEqual(_direction("The intervention did not increase the score."), 0)
         self.assertEqual(
             _direction("The intervention did not increase memory but reduced inflammation."),
@@ -989,6 +1014,35 @@ class AuditTests(unittest.TestCase):
             if node["node_type"] == "assumption"
         ]
         self.assertEqual(len(assumption_nodes), 1)
+
+    def test_bibliography_text_never_supplies_assumption_nodes(self):
+        for heading in ("# 9. References", "# Literature cited", "# Bibliography"):
+            with self.subTest(heading=heading):
+                report = self.audit_text(
+                    "# Methods\nA protocol was specified.\n"
+                    "# Results\nThe outcome was stable.\n"
+                    f"{heading}\nSmith J. We assume normality of residuals. J Stat. 2020."
+                )
+                assumption_nodes = [
+                    node for node in report.reasoning_graph["nodes"]
+                    if node["node_type"] == "assumption"
+                ]
+                self.assertEqual(assumption_nodes, [])
+
+    def test_past_tense_and_direction_verbs_extract_claims(self):
+        for conclusion in (
+            "Our data demonstrated that the intervention reduced blood pressure.",
+            "The intervention reduced blood pressure.",
+            "The intervention lowered blood pressure.",
+            "Blood pressure improved.",
+        ):
+            with self.subTest(conclusion=conclusion):
+                report = self.audit_text(
+                    "# Methods\nA randomized experiment was conducted.\n"
+                    "# Results\nThe intervention reduced blood pressure.\n"
+                    f"# Conclusion\n{conclusion}"
+                )
+                self.assertTrue(report.claim_evidence_candidates)
 
     def test_graph_integrity_validator_detects_dangling_edges_and_cycles(self):
         from sra.graph import _edge_id

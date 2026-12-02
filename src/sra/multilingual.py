@@ -48,7 +48,7 @@ SECTIONS: dict[str, tuple[str, ...]] = {
         "referencias", "referências", "références", "literaturverzeichnis",
         "literatur", "riferimenti", "bibliografia", "referenties",
         "литература", "список литературы", "piśmiennictwo", "referensi", "daftar pustaka",
-        "المراجع", "संदर्भ", "参考文献", "參考文獻", "참고문헌",
+        "المراجع", "संदर्भ", "参考文献", "參考文獻", "참고문헌", "kaynaklar",
     ),
 }
 
@@ -274,9 +274,32 @@ def _script_alternation(terms: tuple[str, ...]) -> str:
     return "|".join(re.escape(term) for term in terms)
 
 
+_UNBOUNDED_SCRIPT_RANGES = (
+    (0x2E80, 0x9FFF),  # CJK radicals, kana, and unified ideographs
+    (0xAC00, 0xD7AF),  # Hangul syllables
+    (0xF900, 0xFAFF),  # CJK compatibility ideographs
+)
+
+
+def _needs_word_boundaries(term: str) -> bool:
+    """False for scripts and spellings where ``\\b`` would misfire."""
+    if any(
+        start <= ord(char) <= end
+        for char in term
+        for start, end in _UNBOUNDED_SCRIPT_RANGES
+    ):
+        return False
+    # Combining marks (e.g. Devanagari vowel signs) are not word characters, so
+    # a boundary at the term edge would never match.
+    return re.fullmatch(r"(?:\w|\s)+", term) is not None
+
+
 def phrase_pattern(terms: tuple[str, ...]) -> str:
     """Alternation usable inside a larger regex, boundaries chosen per script."""
-    return "|".join(re.escape(term) for term in terms)
+    return "|".join(
+        rf"\b{re.escape(term)}\b" if _needs_word_boundaries(term) else re.escape(term)
+        for term in terms
+    )
 
 
 def direction_patterns() -> tuple[str, str]:

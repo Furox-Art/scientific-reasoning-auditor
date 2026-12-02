@@ -16,6 +16,7 @@ from pathlib import Path
 from sra import multilingual as multi
 from sra.audit import audit_file
 from sra.checks import (
+    CAUSAL,
     CONCLUSION,
     CORRELATION,
     DECREASE,
@@ -67,6 +68,10 @@ class SectionHeadingTests(unittest.TestCase):
                         _heading_matches(heading, aliases),
                         f"{heading!r} is listed but does not match {category}",
                     )
+
+    def test_turkish_references_headings_match(self):
+        self.assertTrue(_heading_matches("Kaynaklar", REFERENCES))
+        self.assertTrue(_heading_matches("9. KAYNAKLAR", REFERENCES))
 
 
 class DirectionTests(unittest.TestCase):
@@ -134,6 +139,21 @@ class WordLexiconTests(unittest.TestCase):
         for term in multi.GROUP_COUNT:
             with self.subTest(term=term):
                 self.assertTrue(GROUP_COUNT_PHRASE.search(term))
+
+
+class PhraseBoundaryTests(unittest.TestCase):
+    """Listed terms must match as words, not as fragments of unrelated words."""
+
+    def test_latin_terms_do_not_match_inside_unrelated_words(self):
+        self.assertIsNone(CAUSAL.search("Because the sample was small."))
+        self.assertIsNone(MEAN.search("The median was 4.1"))
+        self.assertIsNone(CONTRAST_STATEMENT.search("An effective treatment."))
+
+    def test_non_english_terms_still_match_standalone(self):
+        self.assertIsNotNone(CAUSAL.search("El tratamiento provoca mejoria."))
+        self.assertIsNotNone(MEAN.search("La media fue 4.1"))
+        self.assertIsNotNone(CONTRAST_STATEMENT.search("Se observó un efecto."))
+        self.assertIsNotNone(CORRELATION.search("関連がある"))
 
 
 class PipelineTests(unittest.TestCase):

@@ -157,19 +157,18 @@ GROUP_COUNT = re.compile(
     r"(?:groups?|arms?|cohorts?|conditions?|doses?|treatments?)\b",
     re.IGNORECASE,
 )
-_PHRASE = lambda terms: "|".join(re.escape(term) for term in terms)  # noqa: E731
 MEAN = re.compile(
-    r"(?:\b(?:mean|average|ortalamas?ı)\b|" + _PHRASE(_multi.MEAN_WORD)
+    r"(?:\b(?:mean|average|ortalamas?ı)\b|" + _multi.phrase_pattern(_multi.MEAN_WORD)
     + r")[^.;:()]{0,24}?(?P<mean>[−\-]?\d+(?:[.·]\d+)?)(?!\s*%)",
     re.IGNORECASE,
 )
 CONTRAST_STATEMENT = re.compile(
-    CONTRAST_STATEMENT.pattern + "|" + _PHRASE(_multi.CONTRAST), re.IGNORECASE
+    CONTRAST_STATEMENT.pattern + "|" + _multi.phrase_pattern(_multi.CONTRAST), re.IGNORECASE
 )
 RATIO_STATEMENT = re.compile(
-    RATIO_STATEMENT.pattern + "|" + _PHRASE(_multi.RATIO_STATEMENT), re.IGNORECASE
+    RATIO_STATEMENT.pattern + "|" + _multi.phrase_pattern(_multi.RATIO_STATEMENT), re.IGNORECASE
 )
-GROUP_COUNT_PHRASE = re.compile(_PHRASE(_multi.GROUP_COUNT), re.IGNORECASE)
+GROUP_COUNT_PHRASE = re.compile(_multi.phrase_pattern(_multi.GROUP_COUNT), re.IGNORECASE)
 
 PAIRWISE_TEST = re.compile(
     r"\b(?:t[\s-]?tests?|independent[\s-]samples?\s+t|paired\s+t|mann[\s-]whitney|"
