@@ -1,5 +1,8 @@
 # Scientific Reasoning Auditor
 
+[![npm version](https://img.shields.io/npm/v/scientific-reasoning-auditor.svg)](https://www.npmjs.com/package/scientific-reasoning-auditor)
+[![PyPI](https://img.shields.io/pypi/v/scientific-reasoning-auditor.svg)](https://pypi.org/project/scientific-reasoning-auditor/)
+
 Dependent-data tools now include one-way CR1/CR2/CR3 regression, supplied-covariance
 common-effect meta-analysis and exact binary missing-outcome sensitivity.
 See [inputs, methods and limits](docs/DEPENDENT_DATA.md).
