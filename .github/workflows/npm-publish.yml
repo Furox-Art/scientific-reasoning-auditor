@@ -1,24 +1,39 @@
 name: Publish to npm
 
+# The npm adapter and the PyPI project carry separate version lines:
+# package.json + npm-v<version> tags release the adapter, while the project
+# release line is pyproject's version and v<version> tags/releases. A GitHub
+# Release therefore publishes to npm automatically whenever it matches the
+# adapter version; a release that only bumps the project line skips the npm
+# publish instead of failing (the documented npm-v<version> tag still works
+# for adapter-only releases — see README).
+
 on:
   push:
     tags:
       - "npm-v*"
+  release:
+    types: [published]
 
 permissions: {}
 
 jobs:
-  publish:
-    name: Test and publish with npm Trusted Publishing (OIDC)
+  gate:
+    name: Decide whether this event publishes the npm adapter
+    # GitHub fires `release: published` for prereleases too; prereleases stay
+    # GitHub-only so an installable prerelease can never land on npm.
+    if: github.event_name != 'release' || github.event.release.prerelease == false
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     permissions:
       contents: read
-      id-token: write
+    outputs:
+      publish: ${{ steps.decide.outputs.publish }}
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Require tagged commit to be reachable from main
@@ -29,6 +44,50 @@ jobs:
             echo "Release refused: tag target is not an ancestor of origin/main." >&2
             exit 1
           fi
+
+      - name: Decide publish mode
+        id: decide
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          const pyproject = fs.readFileSync("pyproject.toml", "utf8");
+          const pyVersion = (pyproject.match(/^version\s*=\s*"([^"]+)"/m) || [])[1];
+          const tag = process.env.GITHUB_REF_NAME;
+          const write = (publish, reason) => {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "publish=" + (publish ? "true" : "false") + "\n");
+            console.log(reason);
+          };
+          if (process.env.GITHUB_EVENT_NAME === "release") {
+            if (tag === "v" + pkg.version) {
+              write(true, "Release " + tag + " matches the npm adapter version; publishing " + pkg.name + "@" + pkg.version + ".");
+            } else if (tag === "v" + pyVersion) {
+              write(false, "Release " + tag + " bumps the PyPI line only; the npm adapter stays at " + pkg.version + ". Push npm-v" + pkg.version + " after bumping package.json to release the adapter.");
+            } else {
+              throw new Error("Release tag " + tag + " matches neither v" + pkg.version + " (npm adapter) nor v" + pyVersion + " (project).");
+            }
+          } else {
+            if (tag !== "npm-v" + pkg.version) {
+              throw new Error("Tag " + tag + " does not match npm-v" + pkg.version + ".");
+            }
+            write(true, "npm tag " + tag + " matches " + pkg.name + "@" + pkg.version + ".");
+          }
+          NODE
+
+  publish:
+    name: Test and publish with npm Trusted Publishing (OIDC)
+    needs: gate
+    if: needs.gate.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js and npm registry
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
@@ -52,7 +111,8 @@ jobs:
           }
           const fs = require("node:fs");
           const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-          const expectedTag = "npm-v" + pkg.version;
+          const tagPrefix = process.env.GITHUB_EVENT_NAME === "release" ? "v" : "npm-v";
+          const expectedTag = tagPrefix + pkg.version;
           if (process.env.GITHUB_REF_NAME !== expectedTag) {
             throw new Error("Tag " + process.env.GITHUB_REF_NAME + " does not match " + expectedTag + ".");
           }
