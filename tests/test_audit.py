@@ -167,6 +167,16 @@ class AuditTests(unittest.TestCase):
             {finding.check_id for finding in directional_negated.findings},
         )
         self.assertEqual(_direction("The article described the protocol."), 0)
+
+    def test_because_is_not_treated_as_causal_language(self):
+        report = self.audit_text(
+            "# Methods\nThis was a cross-sectional observational survey study.\n"
+            "# Results\nExposure was associated with the measured outcome.\n"
+            "# Conclusion\nEstimates were imprecise because the sample was small."
+        )
+        ids = {finding.check_id for finding in report.findings}
+        self.assertNotIn("reasoning.causal_claim_observational_design", ids)
+        self.assertNotIn("reasoning.correlation_causation_review", ids)
         self.assertEqual(_direction("The intervention did not increase the score."), 0)
         self.assertEqual(
             _direction("The intervention did not increase memory but reduced inflammation."),
