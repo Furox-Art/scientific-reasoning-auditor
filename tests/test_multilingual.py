@@ -69,6 +69,10 @@ class SectionHeadingTests(unittest.TestCase):
                         f"{heading!r} is listed but does not match {category}",
                     )
 
+    def test_turkish_references_headings_match(self):
+        self.assertTrue(_heading_matches("Kaynaklar", REFERENCES))
+        self.assertTrue(_heading_matches("9. KAYNAKLAR", REFERENCES))
+
 
 class DirectionTests(unittest.TestCase):
     def test_every_listed_increase_term_is_in_the_pattern(self):

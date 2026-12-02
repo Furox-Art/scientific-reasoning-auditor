@@ -48,7 +48,7 @@ SECTIONS: dict[str, tuple[str, ...]] = {
         "referencias", "referências", "références", "literaturverzeichnis",
         "literatur", "riferimenti", "bibliografia", "referenties",
         "литература", "список литературы", "piśmiennictwo", "referensi", "daftar pustaka",
-        "المراجع", "संदर्भ", "参考文献", "參考文獻", "참고문헌",
+        "المراجع", "संदर्भ", "参考文献", "參考文獻", "참고문헌", "kaynaklar",
     ),
 }
 
