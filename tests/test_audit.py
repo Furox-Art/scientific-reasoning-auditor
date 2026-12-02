@@ -177,6 +177,21 @@ class AuditTests(unittest.TestCase):
         ids = {finding.check_id for finding in report.findings}
         self.assertNotIn("reasoning.causal_claim_observational_design", ids)
         self.assertNotIn("reasoning.correlation_causation_review", ids)
+
+    def test_postposed_negation_is_not_read_as_an_affirmed_direction(self):
+        report = self.audit_text(
+            "# Methods\nA randomized experiment was conducted.\n"
+            "# Results\nThe intervention decreased the measured memory score.\n"
+            "# Conclusion\nAn increase was not observed in the measured memory score."
+        )
+        self.assertNotIn(
+            "reasoning.directional_contradiction",
+            {finding.check_id for finding in report.findings},
+        )
+        self.assertEqual(_direction("An increase was not observed in the measured score."), 0)
+        self.assertEqual(_direction("A decrease was never replicated."), 0)
+        self.assertEqual(_direction("An increase was not only significant but also large."), 1)
+        self.assertEqual(_direction("The increase was significant, and no adverse events occurred."), 1)
         self.assertEqual(_direction("The intervention did not increase the score."), 0)
         self.assertEqual(
             _direction("The intervention did not increase memory but reduced inflammation."),

@@ -266,13 +266,26 @@ def _negation_in_scope(prefix: str) -> bool:
     return bool(NEGATION.search(scoped_prefix))
 
 
+def _negation_after(sentence: str, position: int) -> bool:
+    # "An increase was not observed" negates in postposition as well.
+    suffix = sentence[position:position + 40]
+    scoped_suffix = re.split(
+        r"[;,]|\b(?:but|however|whereas|although|while)\b",
+        suffix,
+        flags=re.IGNORECASE,
+    )[0]
+    scoped_suffix = re.sub(r"\bnot\s+only\b", "", scoped_suffix, flags=re.IGNORECASE)
+    return bool(NEGATION.search(scoped_suffix))
+
+
 def _has_affirmed_direction(sentence: str, pattern: re.Pattern) -> bool:
     for match in pattern.finditer(sentence):
         prefix = sentence[max(0, match.start() - 50):match.start()]
         if re.search(r"\bnot\s+only\s*$", prefix, re.IGNORECASE):
             return True
-        if not _negation_in_scope(prefix):
-            return True
+        if _negation_in_scope(prefix) or _negation_after(sentence, match.end()):
+            continue
+        return True
     return False
 
 
@@ -281,8 +294,9 @@ def _has_affirmed_match(sentence: str, pattern: re.Pattern) -> bool:
         prefix = sentence[max(0, match.start() - 60):match.start()]
         if re.search(r"\bnot\s+only\s*$", prefix, re.IGNORECASE):
             return True
-        if not _negation_in_scope(prefix):
-            return True
+        if _negation_in_scope(prefix) or _negation_after(sentence, match.end()):
+            continue
+        return True
     return False
 
 
