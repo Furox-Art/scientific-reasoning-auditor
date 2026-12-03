@@ -83,6 +83,80 @@ class CLISafetyTests(unittest.TestCase):
                        "--out",str(review.with_suffix(""))])
             self.assertEqual(review.read_bytes(),before)
 
+    def test_audit_refuses_hard_linked_json_and_markdown_outputs(self):
+        """Two output names for one inode would destroy the JSON report.
+
+        The resolved-path preflight cannot see a hard link, so the second write
+        would have silently replaced the first report while still exiting zero.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            paper=Path(tmp)/"paper.md"
+            paper.write_text("# Methods\nA method.\n", encoding="utf-8", newline="")
+            prefix=Path(tmp)/"report"
+            json_path,md_path=prefix.with_suffix(".json"),prefix.with_suffix(".md")
+            json_path.write_text("original report\n", encoding="utf-8", newline="")
+            os.link(json_path, md_path)
+            before=(json_path.read_bytes(),md_path.read_bytes())
+            self._run(["audit",str(paper),"--out",str(prefix)])
+            self.assertEqual((json_path.read_bytes(),md_path.read_bytes()),before)
+
+    def test_audit_refuses_symlinked_json_and_markdown_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paper=Path(tmp)/"paper.md"
+            paper.write_text("# Methods\nA method.\n", encoding="utf-8", newline="")
+            prefix=Path(tmp)/"report"
+            json_path,md_path=prefix.with_suffix(".json"),prefix.with_suffix(".md")
+            json_path.write_text("original report\n", encoding="utf-8", newline="")
+            try:
+                md_path.symlink_to(json_path)
+            except (OSError, NotImplementedError):
+                # Windows needs Developer Mode or elevation for symlinks; a hard
+                # link is the other way to give one file a second name.
+                try:
+                    os.link(json_path, md_path)
+                except OSError as error:
+                    self.fail(
+                        "this platform can create neither a symlink nor a hard link, so "
+                        f"the output alias guard cannot be exercised: {error}"
+                    )
+            before=(json_path.read_bytes(),md_path.read_bytes())
+            self._run(["audit",str(paper),"--out",str(prefix)])
+            self.assertEqual((json_path.read_bytes(),md_path.read_bytes()),before)
+
+    def test_audit_still_writes_distinct_json_and_markdown_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paper=Path(tmp)/"paper.md"
+            paper.write_text("# Methods\nA method.\n# Results\nA result.\n# Conclusion\nA conclusion.")
+            prefix=Path(tmp)/"report"
+            with patch.object(sys,"argv",["sra","audit",str(paper),"--out",str(prefix)]):
+                with contextlib.redirect_stdout(io.StringIO()) as printed:
+                    self.assertEqual(main(),0)
+            json_path,md_path=prefix.with_suffix(".json"),prefix.with_suffix(".md")
+            self.assertTrue(json_path.is_file())
+            self.assertTrue(md_path.is_file())
+            self.assertIn("Audit complete:",printed.getvalue())
+            self.assertFalse(os.path.samefile(json_path,md_path))
+
+    def test_output_alias_preflight_reports_unresolvable_paths(self):
+        """The alias guard must close on an unsafe filesystem, not crash."""
+        from sra import cli
+        real=cli._same_document
+        def unsafe(left,right):
+            if left.stem==right.stem:
+                raise OSError("unsafe filesystem path")
+            return real(left,right)
+        with tempfile.TemporaryDirectory() as tmp:
+            paper=Path(tmp)/"paper.md"
+            paper.write_text("# Methods\nA method.")
+            with patch.object(sys,"argv",["sra","audit",str(paper),"--out",str(Path(tmp)/"report")]):
+                with patch("sra.cli._same_document",unsafe):
+                    with contextlib.redirect_stderr(io.StringIO()) as errors:
+                        with self.assertRaises(SystemExit) as caught:
+                            main()
+            self.assertEqual(caught.exception.code,2)
+            self.assertIn("Could not safely resolve",errors.getvalue())
+            self.assertFalse((Path(tmp)/"report.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -76,6 +76,46 @@ class ToolkitTests(unittest.TestCase):
         self.assertEqual(result['status'],'UNDETERMINED')
         self.assertNotIn('computed',result['details'])
 
+    def test_precision_losing_decimal_tokens_abstain_without_calling_scipy(self):
+        """A shift past binary-float precision must abstain, not verify a rounded replay.
+
+        The exact paired differences stay -1, -2 and -3, so the true paired-t result
+        is t = -3.464101615137755 with p = 0.07417990022744854. Converting the
+        supplied decimal tokens to float destroys the differences first, and the
+        resulting p = 0.22540333075851665 must never be accepted as an agreement.
+        """
+        base = [[0, 2, 4], [1, 4, 7]]
+        shifted = [[str(10**16 + value) for value in group] for group in base]
+        reported = {"statistic": "-3.464101615137755", "p_value": "0.07417990022744854"}
+        class Backend:
+            def ttest_rel(self, *groups, **options):
+                raise AssertionError("scipy must not run on values that lost precision")
+        with patch("sra.toolkit._backend", return_value=Backend()):
+            result = self.check({"id": "shifted", "kind": "statistical_replay", "test": "paired_t",
+                                 "groups": shifted, "reported": reported})
+            wrong = self.check({"id": "shifted", "kind": "statistical_replay", "test": "paired_t",
+                                "groups": shifted, "reported": {"p_value": "0.22540333075851657"}})
+        for row in (result, wrong):
+            self.assertEqual(row["status"], "UNDETERMINED")
+            self.assertNotIn("computed", row["details"])
+            self.assertIn("precision loss", row["details"]["meaning"])
+
+    def test_unshifted_replay_and_ordinary_decimals_keep_their_verdicts(self):
+        base = [[0, 2, 4], [1, 4, 7]]
+        reported = {"statistic": "-3.464101615137755", "p_value": "0.07417990022744854"}
+        unshifted = self.check({"id": "base", "kind": "statistical_replay", "test": "paired_t",
+                                "groups": [[str(value) for value in group] for group in base],
+                                "reported": reported})
+        self.assertEqual(unshifted["status"], "VERIFIED")
+        self.assertAlmostEqual(unshifted["details"]["computed"]["statistic"], -3.464101615137755, places=12)
+        self.assertAlmostEqual(unshifted["details"]["computed"]["p_value"], 0.07417990022744854, places=12)
+        ordinary = {"id": "ordinary", "kind": "statistical_replay", "test": "welch_t",
+                    "groups": [["0.1", "1.0", "1e2"], [0.2, 2.5, 3]]}
+        calculated = self.check(ordinary)
+        self.assertEqual(calculated["status"], "CALCULATED")
+        self.assertEqual(self.check({**ordinary, "reported": calculated["details"]["computed"]})["status"],
+                         "VERIFIED")
+
     def test_concurrent_replays_do_not_lose_each_others_numerical_warnings(self):
         started,other_entered,emitted=Event(),Event(),Event()
         class Backend:

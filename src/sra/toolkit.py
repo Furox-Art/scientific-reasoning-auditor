@@ -81,7 +81,19 @@ def _units(item, pint):
 
 
 def _statistics(item, stats):
-    groups = [[float(v) for v in g] for g in item["groups"]]
+    groups = []
+    for group in item["groups"]:
+        converted = []
+        for value in group:
+            number = float(value)
+            # The supplied token is an exact decimal and binary floating point cannot
+            # represent every such token. Replaying the rounded value would answer a
+            # different question than the one asked, so abstain instead of issuing an
+            # agreement verdict on numbers the caller never supplied.
+            if Decimal(str(number)) != Decimal(str(value)):
+                return "UNDETERMINED", {"meaning": "Binary floating point conversion causes precision loss in the supplied decimal values; no agreement verdict is issued."}
+            converted.append(number)
+        groups.append(converted)
     # Python 3.11/3.12 warning capture uses process-global state. Serialize our
     # replay calls so a concurrent check cannot capture and lose another's warning.
     with _STATISTICS_LOCK, warnings.catch_warnings(record=True) as numerical_warnings:

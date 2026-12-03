@@ -93,7 +93,9 @@ before external work. At most 32 checks and 1 MiB encoded JSON are accepted.
   replay uses SciPy defaults without stochastic resampling. Numerical warnings,
   nonfinite results and zero p-values yield `UNDETERMINED` (precision loss,
   overflow, degeneracy or underflow is unresolved); a finite result alone is
-  insufficient to award agreement.
+  insufficient to award agreement. A supplied decimal token that binary floating
+  point cannot represent exactly also yields `UNDETERMINED` before SciPy runs, so
+  a rounded replay of values the caller never supplied cannot award agreement.
   Replay warning capture is serialized between toolkit calls on Python 3.11/3.12
   to prevent concurrent checks from stealing each other's numerical warnings.
   No reported metric means `CALCULATED`; supplied metrics are compared within

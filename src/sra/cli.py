@@ -59,6 +59,27 @@ def _reject_input_overwrite(
         parser.error("Could not safely resolve input/output paths.")
 
 
+def _reject_output_alias(
+    parser: argparse.ArgumentParser,
+    output_paths: list[Path],
+) -> None:
+    """Fail before reads, network requests or writes when two outputs are one document.
+
+    A hard link or symlink gives the same file two output names, so the later write
+    silently destroys the earlier report while the command still succeeds. Resolved
+    paths cannot see a hard link, so the shared file identity is compared instead.
+    """
+    try:
+        for index, left in enumerate(output_paths):
+            for right in output_paths[index + 1:]:
+                if _same_document(left, right):
+                    parser.error(
+                        "Output paths are the same document and would overwrite each other; choose a different --out."
+                    )
+    except (OSError, RuntimeError):
+        parser.error("Could not safely resolve input/output paths.")
+
+
 def _same_document(left: Path, right: Path) -> bool:
     """True when two paths reach the same file, through symlinks or hard links.
 
@@ -466,6 +487,7 @@ def main() -> int:
         outputs = [Path(args.out)]
         inputs = [args.input]
     _reject_input_overwrite(parser, inputs, outputs)
+    _reject_output_alias(parser, outputs)
     if args.command == "audit":
         try:
             report = audit_file(args.input, args.semantic_review)
