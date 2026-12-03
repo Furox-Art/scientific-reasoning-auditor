@@ -329,9 +329,15 @@ The functions return `{ code, signal, stdout, stderr }`. By default command outp
 After the initial npm release has created the package, configure a GitHub Actions Trusted Publisher in npm package settings with owner Furox-Art, repository scientific-reasoning-auditor, workflow filename npm-publish.yml, and no environment. Allow direct npm publish. The workflow uses GitHub-hosted runners, Node.js 24+, npm 11.5.1+, and the id-token: write permission; it stores no npm publish token.
 
 To publish a subsequent npm version, update package.json, commit the change, and
-push a matching tag such as npm-v0.3.0. The workflow runs Python, Node and MCP
+push a matching tag such as npm-v0.4.0. The workflow runs Python, Node and MCP
 tests and npm pack --dry-run before publishing via OIDC. The package already
 exists and uses the configured GitHub Trusted Publisher.
+
+GitHub Releases also publish the adapter automatically. A stable release tagged
+`v<package.json version>` (for example v0.4.0) publishes it through this
+workflow, while a project-line release tagged `v<pyproject version>` (for
+example v0.11.0) skips the npm publish with a notice. The npm-v<version> tag
+path above still works for adapter-only releases.
 
 ## Run manuscript audit
 
