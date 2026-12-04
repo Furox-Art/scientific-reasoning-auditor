@@ -233,27 +233,27 @@ def verify_welch_t_test(spec: dict[str, Any], input_sha256: str | None = None) -
 
         # Compute pooled SD directly with normalized sample-size weights. Working
         # with SD rather than variance avoids squaring values near float limits.
+        # A zero Welch standard error is rejected above and a positive SD can
+        # never underflow to a zero contribution, so max_sd is always positive.
         max_sd = max(sd_a, sd_b)
-        pooled_sd = 0.0
-        if max_sd > 0:
-            max_group_df = max(n_a - 1, n_b - 1)
-            root_count_scale = _finite_result(
-                math.sqrt(max_group_df), "pooled-variance sample-size scale"
+        max_group_df = max(n_a - 1, n_b - 1)
+        root_count_scale = _finite_result(
+            math.sqrt(max_group_df), "pooled-variance sample-size scale"
+        )
+        count_root_a = math.sqrt(n_a - 1) / root_count_scale
+        count_root_b = math.sqrt(n_b - 1) / root_count_scale
+        count_norm = math.hypot(count_root_a, count_root_b)
+        scaled_sd_a = sd_a / max_sd
+        scaled_sd_b = sd_b / max_sd
+        pooled_sd_factor = math.hypot(
+            count_root_a * scaled_sd_a,
+            count_root_b * scaled_sd_b,
+        ) / count_norm
+        pooled_sd = _finite_result(max_sd * pooled_sd_factor, "pooled standard deviation")
+        if pooled_sd == 0.0:
+            raise ValueError(
+                "Positive pooled variance underflowed the supported floating-point range."
             )
-            count_root_a = math.sqrt(n_a - 1) / root_count_scale
-            count_root_b = math.sqrt(n_b - 1) / root_count_scale
-            count_norm = math.hypot(count_root_a, count_root_b)
-            scaled_sd_a = sd_a / max_sd
-            scaled_sd_b = sd_b / max_sd
-            pooled_sd_factor = math.hypot(
-                count_root_a * scaled_sd_a,
-                count_root_b * scaled_sd_b,
-            ) / count_norm
-            pooled_sd = _finite_result(max_sd * pooled_sd_factor, "pooled standard deviation")
-            if pooled_sd == 0.0:
-                raise ValueError(
-                    "Positive pooled variance underflowed the supported floating-point range."
-                )
     except OverflowError as exc:
         raise ValueError(
             "Welch calculation exceeded the supported floating-point range; "
@@ -302,16 +302,16 @@ def verify_welch_t_test(spec: dict[str, Any], input_sha256: str | None = None) -
     ci_low = _finite_result(mean_difference - critical * standard_error, "95% confidence interval lower bound")
     ci_high = _finite_result(mean_difference + critical * standard_error, "95% confidence interval upper bound")
 
-    cohen_d = _finite_result(mean_difference / pooled_sd, "pooled Cohen's d") if pooled_sd > 0 else None
-    if cohen_d == 0.0 and mean_difference != 0.0 and pooled_sd > 0:
+    # pooled_sd is finite and non-zero after the guard above, so both effect
+    # sizes are always computed.
+    cohen_d = _finite_result(mean_difference / pooled_sd, "pooled Cohen's d")
+    if cohen_d == 0.0 and mean_difference != 0.0:
         raise ValueError("Pooled Cohen's d underflowed the supported floating-point range.")
-    hedges_g = None
-    if cohen_d is not None:
-        degrees = n_a + n_b - 2
-        correction = _hedges_correction(degrees)
-        hedges_g = _finite_result(cohen_d * correction, "Hedges' g")
-        if cohen_d != 0.0 and hedges_g == 0.0:
-            raise ValueError("Hedges' g underflowed the supported floating-point range.")
+    degrees = n_a + n_b - 2
+    correction = _hedges_correction(degrees)
+    hedges_g = _finite_result(cohen_d * correction, "Hedges' g")
+    if cohen_d != 0.0 and hedges_g == 0.0:
+        raise ValueError("Hedges' g underflowed the supported floating-point range.")
 
     calculated = {
         "mean_difference": mean_difference,

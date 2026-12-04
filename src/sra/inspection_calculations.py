@@ -169,7 +169,10 @@ def context_matches(claim,sources,fuzz,limit=5):
         segments=re.finditer(r'[^.!?\n]+[.!?]*',text)
         for segment in segments:
             start=segment.start()
-            while start<segment.end():
+            # Every iteration either breaks on the final window or advances start
+            # by 700 while `start + 800 < segment.end()` still holds, so the loop
+            # can only ever leave through the break below.
+            while True:
                 end=min(start+800,segment.end())
                 quote=text[start:end]
                 if quote.strip():

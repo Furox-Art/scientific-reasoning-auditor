@@ -50,10 +50,14 @@ sra = "sra.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.coverage.run]
+# Measure every decision point as well as every statement.
+branch = true
+
 [tool.coverage.report]
-# Enforce complete statement coverage across src/sra with every CI run.
-# The actual statement count is determined by the current source tree.
-# Branch coverage is not claimed or enforced by this configuration.
+# Enforce complete statement and branch coverage across src/sra with every CI run.
+# The actual statement and branch counts are determined by the current source
+# tree. No coverage exclusion is configured.
 fail_under = 100
 
 [tool.ruff]

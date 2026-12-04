@@ -34,7 +34,7 @@ python -m coverage run --source=src/sra -m unittest discover -s tests -v
 python -m coverage report
 ```
 
-CI enforces 100% *statement* coverage for `src/sra` using both
+CI enforces 100% *statement and branch* coverage for `src/sra` using both
 `[tool.coverage.report] fail_under = 100` in `pyproject.toml` and an explicit
 command-line threshold:
 
@@ -42,9 +42,10 @@ command-line threshold:
 python -m coverage report --fail-under=100
 ```
 
-A local `coverage report` also applies the configured threshold. Branch coverage
-is not currently measured; 100% statement coverage is not proof that every
-decision or scientific edge case has been tested.
+A local `coverage report` also applies the configured threshold. Branch
+measurement is enabled by `[tool.coverage.run] branch = true`; no coverage
+exclusion of any kind is configured. 100% statement and branch coverage is
+still not proof that every decision or scientific edge case has been tested.
 
 Other checks that CI runs on every push and pull request
 (`.github/workflows/tests.yml`):

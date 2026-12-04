@@ -92,19 +92,20 @@ def style_review(document: ParsedDocument, *, language: str = "en",
                         "message": "Possible accidental word repetition; verify in context.",
                         "severity": "review",
                     })
-            if language in ("en", "tr"):
-                for pattern, code, suggestion in (_ENGLISH_PATTERNS if language == "en" else _TURKISH_PATTERNS):
-                    for match in pattern.finditer(line):
-                        match_key = (code, number, match.start())
-                        if match_key not in seen:
-                            seen.add(match_key)
-                            results.append({
-                                "code": code, "line": number,
-                                "excerpt": match.group(0),
-                                "suggestion": suggestion(match),
-                                "message": "Optional academic editing suggestion; check meaning before applying.",
-                                "severity": "review",
-                            })
+            # `language` was accepted by `_LANGUAGES` and "none" already returned
+            # above, so it is always "en" or "tr" here.
+            for pattern, code, suggestion in (_ENGLISH_PATTERNS if language == "en" else _TURKISH_PATTERNS):
+                for match in pattern.finditer(line):
+                    match_key = (code, number, match.start())
+                    if match_key not in seen:
+                        seen.add(match_key)
+                        results.append({
+                            "code": code, "line": number,
+                            "excerpt": match.group(0),
+                            "suggestion": suggestion(match),
+                            "message": "Optional academic editing suggestion; check meaning before applying.",
+                            "severity": "review",
+                        })
             # Deliberately avoid splitting on periods in numbers, abbreviations,
             # titles and citation formats; a line-level limit is only a cue.
             words = re.findall(r"\b[\w]+\b", line)
