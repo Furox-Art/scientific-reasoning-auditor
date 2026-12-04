@@ -3,31 +3,33 @@ import json
 import os
 from pathlib import Path
 
+from sra.academic_benchmark import evaluate_arxiv_edit_pairs
 from sra.audit import audit_file, audit_parsed_document, build_review_template
-from sra.document import load_document
-from sra.model_client import request_single_model_review
-from sra.paper_review import review_paper, paper_review_markdown
-from sra.semantic_review import build_semantic_review_template, validate_semantic_review
-from sra.report import to_markdown
-from sra.stats import verify_stats_file
-from sra.writing import audit_academic_writing, writing_report_markdown
-from sra.doi import verify_dois
 from sra.benchmark import run_pmc_benchmark
 from sra.discipline import CHECKLISTS
-from sra.validation import evaluate_blinded_labels
-from sra.labeling import build_validation_pack, merge_adjudicated_labels
-from sra.domain_evidence import PROFILES, audit_domain_file
+from sra.document import load_document
+from sra.doi import verify_dois
 from sra.domain_adjudication import make_domain_template, validate_domain_adjudication
-from sra.academic_benchmark import evaluate_arxiv_edit_pairs
 from sra.domain_cohort import aggregate_domain_reports
-from sra.scientific_validation import verify_scientific_file
-from sra.review import review_manuscript
-from sra.unified_cli import configure_review_commands, execute_review_command
-from sra.science_kernel_cli import COMMANDS as SCIENCE_COMMANDS, configure_science_commands, execute_science_command
+from sra.domain_evidence import PROFILES, audit_domain_file
+from sra.error_benchmark_cli import COMMANDS as ERROR_COMMANDS
+from sra.error_benchmark_cli import configure_error_commands, execute_error_command
+from sra.labeling import build_validation_pack, merge_adjudicated_labels
 from sra.logic_cli import configure_logic_commands, execute_logic_command
-from sra.toolkit_cli import configure_toolkit_commands, execute_toolkit_command
-from sra.error_benchmark_cli import COMMANDS as ERROR_COMMANDS, configure_error_commands, execute_error_command
+from sra.model_client import request_single_model_review
 from sra.outputs import reject_existing_outputs, write_new
+from sra.paper_review import paper_review_markdown, review_paper
+from sra.report import to_markdown
+from sra.review import review_manuscript
+from sra.science_kernel_cli import COMMANDS as SCIENCE_COMMANDS
+from sra.science_kernel_cli import configure_science_commands, execute_science_command
+from sra.scientific_validation import verify_scientific_file
+from sra.semantic_review import build_semantic_review_template, validate_semantic_review
+from sra.stats import verify_stats_file
+from sra.toolkit_cli import configure_toolkit_commands, execute_toolkit_command
+from sra.unified_cli import configure_review_commands, execute_review_command
+from sra.validation import evaluate_blinded_labels
+from sra.writing import audit_academic_writing, writing_report_markdown
 
 
 def _reject_input_overwrite(
@@ -525,7 +527,7 @@ def main() -> int:
         try:
             document = load_document(args.input)
             report = audit_parsed_document(document)
-            template = build_semantic_review_template(
+            review_template = build_semantic_review_template(
                 report.to_dict(), review_mode="single", source_text=document.text
             )
             provenance = {
@@ -533,7 +535,7 @@ def main() -> int:
                 "graph_fingerprint": report.to_dict().get("reasoning_graph", {}).get("graph_fingerprint"),
             }
             completed = request_single_model_review(
-                template, document.text, model=args.model, base_url=args.base_url,
+                review_template, document.text, model=args.model, base_url=args.base_url,
                 api_key_env=args.api_key_env, timeout=args.timeout,
                 provenance=provenance,
             )

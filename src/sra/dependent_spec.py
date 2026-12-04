@@ -1,5 +1,6 @@
 """Strict dependency-independent inputs for dependent-data and exact sensitivity checks."""
 from fractions import Fraction
+
 from sra.advanced_spec import ADVANCED_KINDS
 
 DEPENDENT_KINDS = ('cluster_robust_regression', 'correlated_meta_analysis', 'missing_binary_sensitivity')+ADVANCED_KINDS

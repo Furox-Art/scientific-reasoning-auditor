@@ -5,9 +5,10 @@ import hashlib
 import json
 from typing import Any
 
+from sra.criteria_catalog import STUDY_TYPES, criteria_catalog
 from sra.domain_evidence import PROFILES
 from sra.stats_extended import SUPPORTED_TESTS
-from sra.criteria_catalog import STUDY_TYPES, criteria_catalog
+
 REPORT_SCHEMA = "cross-disciplinary-review/1.0"
 APPLICABILITY_VERSION = "explicit-study-type/1.0"
 EMPIRICAL_STRUCTURE = ("structure.methods_missing", "structure.results_missing")

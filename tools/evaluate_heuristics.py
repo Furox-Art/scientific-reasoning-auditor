@@ -9,7 +9,7 @@ import argparse
 import hashlib
 import json
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sra.checks import build_findings
 from sra.document import parse_document_text
@@ -84,7 +84,7 @@ def benchmark() -> dict:
         "fixtures_failed": fn + fp,
         "sampling_uncertainty": "Not applicable: fixtures are purposively constructed, not a random manuscript sample.",
         "fixture_sha256": digest,
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "confusion": {"tp": tp, "fp": fp, "tn": tn, "fn": fn},
         "precision": precision,
         "recall": recall,

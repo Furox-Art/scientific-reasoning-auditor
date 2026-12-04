@@ -12,7 +12,10 @@ from unittest.mock import patch
 from sra.cli import main
 from sra.model_client import request_single_model_review
 from sra.paper_review import (
-    SYNTHESIS_FIELDS, _chunks, _validated_chunk, paper_review_markdown,
+    SYNTHESIS_FIELDS,
+    _chunks,
+    _validated_chunk,
+    paper_review_markdown,
     review_paper,
 )
 

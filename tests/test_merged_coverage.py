@@ -21,18 +21,22 @@ from sra.benchmark import _get_article, run_pmc_benchmark
 from sra.discipline import reporting_cues
 from sra.document import ParsedDocument, load_document
 from sra.doi import (
-    _NoRedirect as DoiNoRedirect,
     _lookup_crossref,
     _lookup_datacite,
     _title_context_overlap,
     normalize_doi,
     verify_dois,
 )
+from sra.doi import (
+    _NoRedirect as DoiNoRedirect,
+)
 from sra.domain_adjudication import make_domain_template, validate_domain_adjudication
 from sra.domain_cohort import aggregate_domain_reports
 from sra.domain_evidence import audit_domain_file
 from sra.grammar_engine import (
     _NoRedirect as GrammarNoRedirect,
+)
+from sra.grammar_engine import (
     _prepare_prose,
     check_local_languagetool,
 )
@@ -565,7 +569,7 @@ class _StatsAndValidationCoverageTests(unittest.TestCase):
                 (benchmark, {**labels, "cases": {}}, "cases must be a list"),
                 (benchmark, {**labels, "cases": [5]}, "Every case must be an object"),
             ]
-            for index, (bad_benchmark, bad_labels, message) in enumerate(mutations):
+            for _index, (bad_benchmark, bad_labels, message) in enumerate(mutations):
                 with self.subTest(message=message):
                     benchmark_path.write_text(json.dumps(bad_benchmark), encoding="utf-8")
                     labels_path.write_text(json.dumps(bad_labels), encoding="utf-8")

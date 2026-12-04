@@ -1,6 +1,12 @@
 """Source-bound coverage of procedures, never scientific adequacy judgments."""
-from sra.criteria_catalog import (APPLICABILITY, EXECUTION_STATES, STUDY_TYPES,
-                                 SUPPORT_LEVELS, canonical_hash, criteria_catalog)
+from sra.criteria_catalog import (
+    APPLICABILITY,
+    EXECUTION_STATES,
+    STUDY_TYPES,
+    SUPPORT_LEVELS,
+    canonical_hash,
+    criteria_catalog,
+)
 from sra.document import SourceIdentityError
 from sra.domain_evidence import PROFILES
 

@@ -4,9 +4,10 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
-from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from sra.document import ParsedDocument, load_document, without_fenced_code
 
@@ -202,7 +203,8 @@ def _title_context_overlap(title: str | None, reference_line: str, doi: str) -> 
     """Advisory overlap only; cannot establish reference correctness."""
     if not title:
         return {"status": "NOT_EVALUATED", "reason": "No registry title."}
-    tokens = lambda value: set(re.findall(r"[a-zA-ZÀ-ÿ]{4,}", value.casefold()))
+    def tokens(value):
+        return set(re.findall(r"[a-zA-ZÀ-ÿ]{4,}", value.casefold()))
     title_terms = tokens(title)
     context = reference_line.casefold().replace(doi, "")
     context_terms = tokens(context)
@@ -233,7 +235,7 @@ def verify_document_dois(document: ParsedDocument, *, online: bool = False,
     found = _extract_dois(document.text)
     records = []
     for doi, line in found[:limit]:
-        item = {"doi": doi, "line": line}
+        item: dict[str, Any] = {"doi": doi, "line": line}
         if online:
             item.update(_lookup_registry(doi, timeout=timeout))
             reference = _reference_context(document.text, doi)

@@ -9,8 +9,8 @@ from decimal import Decimal
 from fractions import Fraction
 
 from sra.document import SourceIdentityError
-from sra.json_utils import reject_duplicate_keys
 from sra.extended_inspection import EXTRA_KINDS
+from sra.json_utils import reject_duplicate_keys
 
 KINDS = ("polynomial_identity", "derivative", "antiderivative", "unit_conversion",
          "statistical_replay", "claim_candidates", "citation_match") + EXTRA_KINDS
@@ -63,7 +63,7 @@ def polynomial(expression, variables):
         result = {}
         for a, av in left.items():
             for b, bv in right.items():
-                key = tuple(x+y for x,y in zip(a,b))
+                key = tuple(x+y for x,y in zip(a,b, strict=False))
                 result[key] = result.get(key, Fraction(0)) + av*bv
             _poly_bound(result)
         return _poly_bound(result)

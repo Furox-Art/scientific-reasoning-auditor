@@ -1,10 +1,11 @@
 """Numerical-reference reports preserve inputs, expectations and every case."""
 import hashlib
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
+
 from tools import evaluate_statistical_context as ref
 
 

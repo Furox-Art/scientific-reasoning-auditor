@@ -9,11 +9,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from sra.document import SourceIdentityError, load_document
-from sra.toolkit import verify_toolkit_spec
-from sra.toolkit_spec import digest, prepare_toolkit_spec
 from sra.review import review_manuscript
 from sra.review_report import review_markdown
-
+from sra.toolkit import verify_toolkit_spec
+from sra.toolkit_spec import digest, prepare_toolkit_spec
 
 TEXT = 'Alpha beta gamma delta epsilon zeta. Planned sample size is 120.'
 
@@ -239,7 +238,7 @@ class EvidenceChecksTests(unittest.TestCase):
             path.write_text(json.dumps(spec(checks())), encoding='utf-8')
             output = Path(directory) / 'result'
             result = subprocess.run([sys.executable, '-m', 'sra.cli', 'verify-toolkit', str(path),
-                                     '--out', str(output)], capture_output=True, text=True)
+                                     '--out', str(output)], capture_output=True, text=True, check=False)
             self.assertEqual(result.returncode, 1, result.stderr)
             delivered = json.loads(output.with_suffix('.json').read_text(encoding='utf-8'))
             self.assertEqual(delivered['checks'][1]['details']['differences'], 1)

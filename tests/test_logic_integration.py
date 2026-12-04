@@ -9,12 +9,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from test_logic import boolean_problem
+
 from sra.cli import main
 from sra.document import load_document
-from sra.logic_report import logic_markdown
 from sra.review import review_manuscript
 from sra.review_report import review_markdown
-from test_logic import boolean_problem
 
 
 class LogicIntegrationTests(unittest.TestCase):

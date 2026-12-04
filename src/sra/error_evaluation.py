@@ -1,8 +1,14 @@
 """Conditional cohort comparisons with explicit abstention and exclusion denominators."""
-from sra.error_benchmark import (LABELS, bounded_json, decision,
-                                 fingerprint, prepare_manifest, records)
-from sra.toolkit_spec import _fields, _text, _NAME, _HASH
-from sra.error_reliability import reviewer_reliability, agreement_markdown
+from sra.error_benchmark import (
+    LABELS,
+    bounded_json,
+    decision,
+    fingerprint,
+    prepare_manifest,
+    records,
+)
+from sra.error_reliability import agreement_markdown, reviewer_reliability
+from sra.toolkit_spec import _HASH, _NAME, _fields, _text
 
 
 def _reviewer(value):

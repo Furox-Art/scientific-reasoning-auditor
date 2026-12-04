@@ -2,10 +2,11 @@
 import csv
 import io
 import re
-from sra.research_spec import RESEARCH_KINDS
+
+from sra.dependent_spec import DEPENDENT_KINDS
 from sra.evidence_spec import EVIDENCE_KINDS
 from sra.method_audit_spec import METHOD_AUDIT_KINDS
-from sra.dependent_spec import DEPENDENT_KINDS
+from sra.research_spec import RESEARCH_KINDS
 
 EXTRA_KINDS=('symbolic_identity','symbolic_derivative','symbolic_antiderivative',
              'statistical_analysis','citation_context','table_compare','figure_svg','statistic_consistency')+RESEARCH_KINDS+EVIDENCE_KINDS+DEPENDENT_KINDS+METHOD_AUDIT_KINDS
@@ -26,7 +27,7 @@ def csv_table(text,keys):
     for row in rows[1:]:
         if len(row)!=len(header):
             raise ValueError('CSV row width differs from header.')
-        value=dict(zip(header,row))
+        value=dict(zip(header,row, strict=False))
         key=tuple(value[k] for k in keys)
         if key in result or any(not v.strip() for v in key):
             raise ValueError('CSV keys must be nonempty and unique.')
@@ -35,8 +36,8 @@ def csv_table(text,keys):
 
 
 def prepare_extra(item,document):
-    from sra.toolkit_spec import _fields,_text,number,digest,_NAME
     from sra.document import SourceIdentityError
+    from sra.toolkit_spec import _NAME, _fields, _text, digest, number
     kind=item['kind']
     base=('id','kind')
     result=dict(item)

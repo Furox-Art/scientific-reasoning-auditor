@@ -1,7 +1,7 @@
 import hashlib
-from collections import Counter
 import json
 import re
+from collections import Counter
 from typing import Any
 
 from sra.checks import (
@@ -9,16 +9,15 @@ from sra.checks import (
     METHODS,
     REFERENCES,
     RESULTS,
+    _has_affirmed_match,
     _heading_matches,
+    _jaccard,
     _norm_words,
     _section_entries,
-    _jaccard,
-    _has_affirmed_match,
     _sentences,
 )
 from sra.document import ParsedDocument
 from sra.models import ClaimEvidenceCandidate
-
 
 ASSUMPTION_MARKER = re.compile(
     r"\b(assumption|assumptions|assume|assumes|assumed|assuming|under the assumption)\b|"
@@ -183,7 +182,7 @@ EDGE_ENDPOINT_TYPES = {
 }
 
 
-def _edge_key_by_line(nodes: list[dict], node_type: str) -> dict[tuple[int | None, str], dict]:
+def _edge_key_by_line(nodes: list[dict], node_type: str) -> dict[tuple[Any, Any], dict]:
     return {
         (node["source_location"].get("line"), node["text"]): node
         for node in nodes if node["node_type"] == node_type
@@ -191,7 +190,7 @@ def _edge_key_by_line(nodes: list[dict], node_type: str) -> dict[tuple[int | Non
 
 
 def _explicit_assumption_entries(document: ParsedDocument) -> list[dict]:
-    entries = []
+    entries: list[dict[str, Any]] = []
     for name, value in document.sections.items():
         # Bibliography prose ("we assume normality") is not a manuscript assumption.
         if _heading_matches(name, REFERENCES):
@@ -331,7 +330,7 @@ def build_reasoning_graph(
     assumptions_by_text = []
     for assumption in assumptions:
         assumptions_by_text.append((assumption, _norm_words(assumption["text"])))
-    for claim, inference in zip(claim_nodes, inference_nodes):
+    for claim, inference in zip(claim_nodes, inference_nodes, strict=False):
         claim_terms = _norm_words(claim["text"])
         linked = False
         for assumption, assumption_terms in assumptions_by_text:
@@ -475,8 +474,8 @@ def validate_reasoning_graph_object(
 
 
 def validate_reasoning_graph(
-    nodes: list[dict],
-    edges: list[dict],
+    nodes: Any,
+    edges: Any,
     *,
     metadata: dict[str, Any] | None = None,
     strict_objects: bool = False,
@@ -520,43 +519,47 @@ def validate_reasoning_graph(
         node_records.append(node)
         if strict_objects:
             location = node.get("source_location")
+            location_line = location.get("line") if isinstance(location, dict) else None
+            location_section = location.get("section") if isinstance(location, dict) else None
             location_valid = (
                 isinstance(location, dict)
                 and set(location) == {"line", "section"}
                 and (
-                    location.get("line") is None
+                    location_line is None
                     or (
-                        isinstance(location.get("line"), int)
-                        and not isinstance(location.get("line"), bool)
-                        and location.get("line") >= 1
+                        isinstance(location_line, int)
+                        and not isinstance(location_line, bool)
+                        and location_line >= 1
                     )
                 )
                 and (
-                    location.get("section") is None
-                    or isinstance(location.get("section"), str)
+                    location_section is None
+                    or isinstance(location_section, str)
                 )
             )
             node_type = node.get("node_type")
+            node_text = node.get("text")
+            node_extraction_method = node.get("extraction_method")
             if node_type in GRAPH_NODE_TYPES:
                 node_ordinals[node_type] += 1
                 expected_node_id = _stable_id(
                     str(metadata.get("source_sha256") if isinstance(metadata, dict) else ""),
                     node_type,
-                    location.get("line") if isinstance(location, dict) else None,
-                    node.get("text") if isinstance(node.get("text"), str) else "",
+                    location_line,
+                    node_text if isinstance(node_text, str) else "",
                     node_ordinals[node_type],
                 )
             else:
                 expected_node_id = None
             node_valid = (
                 set(node) == GRAPH_NODE_FIELDS
-                and isinstance(node.get("text"), str)
-                and bool(node.get("text").strip())
+                and isinstance(node_text, str)
+                and bool(node_text.strip())
                 and location_valid
-                and isinstance(node.get("extraction_method"), str)
-                and bool(node.get("extraction_method").strip())
+                and isinstance(node_extraction_method, str)
+                and bool(node_extraction_method.strip())
                 and isinstance(node.get("metadata"), dict)
-                and node.get("node_type") in GRAPH_NODE_TYPES
+                and node_type in GRAPH_NODE_TYPES
                 and isinstance(expected_node_id, str)
                 and node_id == expected_node_id
             )
@@ -587,8 +590,9 @@ def validate_reasoning_graph(
         edge_id = edge.get("edge_id")
         source = edge.get("source")
         target = edge.get("target")
-        if any(not isinstance(value, str) or not value.strip()
-               for value in (edge_id, source, target)):
+        if (not isinstance(edge_id, str) or not edge_id.strip()
+                or not isinstance(source, str) or not source.strip()
+                or not isinstance(target, str) or not target.strip()):
             invalid_edges.append(index)
             continue
         edge_ids.append(edge_id)
@@ -604,7 +608,7 @@ def validate_reasoning_graph(
         if source not in known or target not in known:
             dangling.append(edge_id)
         relation = edge.get("relation")
-        if relation not in GRAPH_EDGE_RELATIONS:
+        if not isinstance(relation, str) or relation not in GRAPH_EDGE_RELATIONS:
             invalid_edge_relations.append(index)
         else:
             expected_edge_id = _edge_id(source, target, relation)

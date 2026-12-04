@@ -27,7 +27,7 @@ def execute_logic_command(args, parser, protect, same_document) -> int:
         document = load_document(args.manuscript) if args.manuscript else None
         report = verify_logic_spec(load_spec_file(args.input), document=document)
         contents = [json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False), logic_markdown(report)]
-        for target, content in zip(targets, contents):
+        for target, content in zip(targets, contents, strict=False):
             write_new(parser, target, content)
     except (OSError, ValueError, RuntimeError, TypeError, RecursionError) as exc:
         parser.error(f"Formal verification could not complete ({type(exc).__name__}); validate input and install the [logic] extra.")

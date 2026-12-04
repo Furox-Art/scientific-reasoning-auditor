@@ -2,9 +2,9 @@
 import json
 from pathlib import Path
 
-from sra.science_kernel_spec import MAX_BYTES
 from sra.outputs import reject_existing_outputs, write_new
 from sra.report import _safe_md
+from sra.science_kernel_spec import MAX_BYTES
 
 COMMANDS = ('prove-science', 'verify-science-certificate')
 
@@ -64,8 +64,8 @@ def _read(path):
 
 
 def execute_science_command(args, parser, protect, same_document):
-    from sra.science_kernel import prove_science
     from sra.science_certificate import verify_science_certificate
+    from sra.science_kernel import prove_science
     targets = [Path(args.out).with_suffix('.json'), Path(args.out).with_suffix('.md')]
     protect(parser, [args.spec, getattr(args, 'certificate', None)], targets)
     if same_document(*targets):
@@ -74,7 +74,7 @@ def execute_science_command(args, parser, protect, same_document):
     try:
         spec = _read(args.spec)
         report = prove_science(spec) if args.command == COMMANDS[0] else verify_science_certificate(spec, _read(args.certificate))
-        for target, content in zip(targets, (json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False), science_proof_markdown(report))):
+        for target, content in zip(targets, (json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False), science_proof_markdown(report)), strict=False):
             write_new(parser, target, content, newline='\n')
     except (OSError, ValueError, TypeError, RuntimeError) as exc:
         parser.error(f'Scientific proof could not complete ({type(exc).__name__}); check bounded structured input.')

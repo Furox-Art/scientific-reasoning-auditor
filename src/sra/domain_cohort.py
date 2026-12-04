@@ -19,7 +19,7 @@ def aggregate_domain_reports(paths: list[str | Path]) -> dict:
     seen_sources: set[str] = set()
     domain = None
     rule_set = None
-    totals = Counter()
+    totals: Counter[str] = Counter()
     by_rule: dict[str, Counter[str]] = {}
     agreement_total = 0
     assessor_pairs = 0
@@ -59,7 +59,7 @@ def aggregate_domain_reports(paths: list[str | Path]) -> dict:
                 or len(rows) != n):
             raise ValueError("Malformed per-rule or reviewer agreement data.")
         ids = set()
-        local = Counter()
+        local: Counter[str] = Counter()
         for row in rows:
             if not isinstance(row, dict):
                 raise ValueError("Malformed domain per-rule row.")

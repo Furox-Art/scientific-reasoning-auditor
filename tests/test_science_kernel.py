@@ -1,6 +1,5 @@
 """Independent proof kernel: exact arithmetic, evidence, countermodels and rechecks."""
 import copy
-from fractions import Fraction
 import hashlib
 import importlib.util
 import json
@@ -9,9 +8,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from sra.science_kernel import prove_science
 from sra.science_certificate import verify_science_certificate
-from sra.science_kernel_spec import canonical, digest, prepare_science_problem
+from sra.science_kernel import prove_science
+from sra.science_kernel_spec import digest, prepare_science_problem
 
 ROOT = Path(__file__).parents[1]
 

@@ -1,12 +1,18 @@
 """Edge-case regression tests."""
-import json, os, tempfile, unittest
+import json
+import os
+import tempfile
+import unittest
 from pathlib import Path
 from unittest.mock import patch
+
 from jsonschema import Draft202012Validator, FormatChecker
+
 from sra.audit import audit_file
+from sra.model_client import request_single_model_review
 from sra.report import to_markdown
 from sra.semantic_review import build_semantic_review_template, validate_semantic_review
-from sra.model_client import request_single_model_review
+
 
 class FollowupSecurityTests(unittest.TestCase):
     def test_untrusted_conclusion_section_escaped(self):

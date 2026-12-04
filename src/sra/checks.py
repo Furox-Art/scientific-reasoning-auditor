@@ -2,10 +2,10 @@ import re
 from collections.abc import Iterable
 from decimal import Decimal
 
+from sra import multilingual as _multi
 from sra.document import ParsedDocument, without_fenced_code
 from sra.models import ClaimEvidenceCandidate, Finding
 from sra.multilingual import SECTIONS, direction_patterns
-from sra import multilingual as _multi
 from sra.statistical_consistency import (
     confidence_interval_p_conflict,
     group_count_test_mismatch,
@@ -211,8 +211,7 @@ def _heading_matches(name: str, aliases: tuple[str, ...]) -> bool:
     normalized = re.sub(r"\s+", " ", name.lower().strip())
     normalized = re.sub(r"^(?:(?:\d+(?:\.\d+)*|[ivxlc]+)[.)]?\s+)", "", normalized)
     return any(
-        normalized == alias or normalized.startswith(alias + " ")
-        or normalized.startswith(alias + ":") or normalized.startswith(alias + "(")
+        normalized == alias or normalized.startswith((alias + " ", alias + ":", alias + "("))
         for alias in aliases
     )
 
@@ -366,7 +365,7 @@ def _direction_conflicts(
     for result in result_sentences:
         for conclusion in conclusion_sentences:
             result_scope, conclusion_scope = scope(result["text"]), scope(conclusion["text"])
-            if any((a or b) and a != b for a, b in zip(result_scope, conclusion_scope)):
+            if any((a or b) and a != b for a, b in zip(result_scope, conclusion_scope, strict=False)):
                 continue
             key = (
                 result["text"], conclusion["text"],
@@ -402,7 +401,8 @@ def _repeated_rate_ratio_ci_conflict(text: str) -> list[dict]:
     """
     first_by_estimate: dict[tuple[Decimal, Decimal], dict] = {}
     for match in REPEATED_RATE_RATIO.finditer(without_fenced_code(text)):
-        number = lambda key: Decimal(match.group(key).replace("·", "."))
+        def number(key):
+            return Decimal(match.group(key).replace("·", "."))
         key = number("estimate"), number("p")
         interval = number("lower"), number("upper")
         # Include nearby endpoint/population context for human adjudication.

@@ -3,16 +3,17 @@ import copy
 import hashlib
 import io
 import json
-from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
 import zipfile
+from pathlib import Path
+from unittest.mock import patch
 
-from sra.error_benchmark import prepare_manifest, run_error_benchmark, fingerprint
-from sra.error_evaluation import evaluate_errors, error_benchmark_markdown
-from tools import error_review_pack as collection
 from test_error_benchmark import fixture, labels
+
+from sra.error_benchmark import fingerprint, prepare_manifest, run_error_benchmark
+from sra.error_evaluation import error_benchmark_markdown, evaluate_errors
+from tools import error_review_pack as collection
 
 
 def sheets(manifest):
@@ -20,9 +21,9 @@ def sheets(manifest):
     result = [collection.review_sheet(cohort, slot) for slot in ('A', 'B')]
     decisions = [('error', 'error', 'no_error', 'no_error', 'uncertain', 'uncertain', 'not_applicable', 'not_applicable'),
                  ('error', 'no_error', 'no_error', 'uncertain', 'uncertain', 'not_applicable', 'not_applicable', 'error')]
-    for sheet, values in zip(result, decisions):
+    for sheet, values in zip(result, decisions, strict=False):
         sheet['reviewer_id'] = 'synthetic_' + sheet['reviewer_slot']
-        for row, label in zip(sheet['cases'], values):
+        for row, label in zip(sheet['cases'], values, strict=False):
             row.update(label=label, rationale='Synthetic collection control; no actual reviewer decision.')
     return result
 
@@ -166,7 +167,7 @@ class ErrorCollectionTests(unittest.TestCase):
         from sra.error_reliability import reviewer_reliability
         pairs = [('error', 'no_error'), ('no_error', 'error')]
         entries = [dict(reviewers=[dict(reviewer_id=who, label=value) for who, value in
-                                  zip(('synthetic_A', 'synthetic_B'), pair)]) for pair in pairs]
+                                  zip(('synthetic_A', 'synthetic_B'), pair, strict=False)]) for pair in pairs]
         metric = reviewer_reliability(entries)['cohen_kappa']
         self.assertEqual(metric, dict(numerator=-2, denominator=2, value=-1))
         manifest = fixture(); a, b = sheets(manifest)

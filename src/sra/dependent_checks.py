@@ -2,8 +2,15 @@
 import math
 from fractions import Fraction
 
+# toolkit.verify_prepared_toolkit dispatches on the check `kind` with
+# getattr(dependent_checks, kind), so these re-exports are the public surface
+# of this module and must stay imported even though nothing names them here.
+from sra.advanced_checks import (  # noqa: F401
+    cluster_power_analysis,
+    multilevel_meta_analysis,
+    wild_cluster_bootstrap,
+)
 from sra.research_checks import _numeric
-from sra.advanced_checks import multilevel_meta_analysis, wild_cluster_bootstrap, cluster_power_analysis
 
 
 def _unknown(reason):
@@ -75,7 +82,7 @@ def _cluster_score(fit, mask, method, np):
 def cluster_robust_regression(item, scipy_stats):
     import numpy as np
     def calculate():
-        series = list(zip(*item['x']))+[item['y']]
+        series = list(zip(*item['x'], strict=True))+[item['y']]
         if any(_collapsed(values) for values in series):
             return _unknown('input_values_collapse_in_float64')
         x, y = np.asarray(item['x'], dtype=float), np.asarray(item['y'], dtype=float)

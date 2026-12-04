@@ -4,7 +4,6 @@ All assessments below are synthetic *test fixtures*, NOT real experts.
 """
 from __future__ import annotations
 
-import copy
 import json
 import tempfile
 import unittest

@@ -1,8 +1,8 @@
 """Numeric precision and property-based regression checks."""
-import math
 import random
 import unittest
 from decimal import Decimal
+
 from sra.scientific_validation import verify_scientific_spec
 
 

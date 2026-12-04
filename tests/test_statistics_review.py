@@ -6,7 +6,6 @@ import unittest
 
 from sra.statistics_review import design_test_mismatch_finding, multiplicity_finding
 
-
 UNCORRECTED = (
     "# Methods\nWe compared four groups with t-tests.\n"
     "# Results\nGroup A differed (p = 0.01). Group B differed (p = 0.03). "

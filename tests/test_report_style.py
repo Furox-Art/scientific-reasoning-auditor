@@ -7,9 +7,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from sra.report import _safe_md
 from sra.review import review_manuscript
 from sra.review_report import review_markdown
-from sra.report import _safe_md
 
 
 class ReportStyleTests(unittest.TestCase):

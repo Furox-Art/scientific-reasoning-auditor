@@ -1,7 +1,7 @@
 """Original, extensible manuscript-review questions; not an official checklist."""
-from dataclasses import asdict, dataclass
 import hashlib
 import json
+from dataclasses import asdict, dataclass
 
 STUDY_TYPES = ('unknown', 'quantitative', 'qualitative', 'computational',
                'theoretical', 'systematic-review', 'narrative-review', 'mixed')

@@ -1,18 +1,19 @@
 """OpenAI-compatible chat-completions client for single-model semantic review."""
 from __future__ import annotations
-import ipaddress
+
 import hashlib
+import ipaddress
 import json
 import math
 import os
 import re
 from decimal import Decimal
 from typing import Any
-from sra.json_utils import reject_duplicate_keys
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+from sra.json_utils import reject_duplicate_keys
 
 MAX_MODEL_API_RESPONSE_BYTES = 10 * 1024 * 1024
 
@@ -174,7 +175,7 @@ def request_single_model_review(template: dict[str, Any], manuscript: str, *,
         type(_max_output_tokens) is not int or not 128 <= _max_output_tokens <= 8192
     ):
         raise ValueError("Output token limit must be an integer from 128 to 8192.")
-    user_content = json.dumps(user_payload, ensure_ascii=False, allow_nan=False)
+    user_content: str | list[dict[str, object]] = json.dumps(user_payload, ensure_ascii=False, allow_nan=False)
     if _image_data_url is not None:
         user_content = [
             {"type": "text", "text": user_content},
@@ -190,7 +191,8 @@ def request_single_model_review(template: dict[str, Any], manuscript: str, *,
     }
     if _max_output_tokens is not None:
         payload["max_tokens"] = _max_output_tokens
-    request = Request(endpoint, data=json.dumps(payload).encode("utf-8"), headers={
+    request_body = json.dumps(payload).encode("utf-8")
+    request = Request(endpoint, data=request_body, headers={
         "Authorization": f"Bearer {api_key}", "Content-Type": "application/json"
     }, method="POST")
     try:
@@ -210,9 +212,9 @@ def request_single_model_review(template: dict[str, Any], manuscript: str, *,
         finally:
             exc.close()
         raise RuntimeError(f"Model API returned HTTP {exc.code}; response body withheld.") from None
-    except URLError as exc:
+    except URLError:
         raise RuntimeError("Could not reach model API.") from None
-    except (TimeoutError, OSError) as exc:
+    except (TimeoutError, OSError):
         raise RuntimeError("Model API request failed.") from None
     try:
         content = body["choices"][0]["message"]["content"]
@@ -244,7 +246,7 @@ def request_single_model_review(template: dict[str, Any], manuscript: str, *,
                 if isinstance(body.get("system_fingerprint"), str) else None
             ),
             "temperature": 0,
-            "request_body_sha256": hashlib.sha256(request.data).hexdigest(),
+            "request_body_sha256": hashlib.sha256(request_body).hexdigest(),
             "response_content_sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
             "note": "Hashes document this model interaction; temperature=0 does not guarantee deterministic repeatability.",
         })

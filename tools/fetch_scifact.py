@@ -2,8 +2,8 @@
 import argparse
 import hashlib
 import io
-from pathlib import Path
 import tarfile
+from pathlib import Path
 from urllib.request import urlopen
 
 URL='https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz'

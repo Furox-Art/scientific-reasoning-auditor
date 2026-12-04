@@ -67,7 +67,7 @@ def save_json(path, value):
 
 def set_verdicts(sheet_path, verdicts):
     sheet = load_json(sheet_path)
-    for case, verdict in zip(sheet["cases"], verdicts):
+    for case, verdict in zip(sheet["cases"], verdicts, strict=False):
         case["verdict"] = verdict
     save_json(sheet_path, sheet)
 

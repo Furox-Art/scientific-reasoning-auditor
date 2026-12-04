@@ -1,24 +1,28 @@
 """Synthetic evaluator controls; no real experts or scientific accuracy labels."""
-import copy
-import json
 import contextlib
+import copy
 import io
+import json
 import os
-from types import SimpleNamespace
 import tempfile
 import unittest
-from pathlib import Path
-from unittest.mock import patch
 from decimal import Decimal
-from sra.json_utils import canonical_json
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
-from sra.error_benchmark import (fingerprint, prepare_manifest, run_error_benchmark,
-                                 error_label_template)
-from sra.error_evaluation import evaluate_errors, error_benchmark_markdown
-from sra.toolkit_spec import digest
 from sra.cli import main
-from sra.error_benchmark import bounded_json
+from sra.error_benchmark import (
+    bounded_json,
+    error_label_template,
+    fingerprint,
+    prepare_manifest,
+    run_error_benchmark,
+)
 from sra.error_benchmark_cli import _read, execute_error_command
+from sra.error_evaluation import error_benchmark_markdown, evaluate_errors
+from sra.json_utils import canonical_json
+from sra.toolkit_spec import digest
 
 
 def fixture():
@@ -49,7 +53,7 @@ def fixture():
 def labels(manifest):
     result = error_label_template(manifest)
     outcomes = ('no_error', 'error', 'no_error', 'error', 'error', 'no_error', 'uncertain', 'not_applicable')
-    for case, label in zip(result['cases'], outcomes):
+    for case, label in zip(result['cases'], outcomes, strict=False):
         case['reviewers'] = [dict(reviewer_id=f'fixture_{r}', label=label,
                                   rationale='Synthetic software test decision; no actual reviewer.') for r in ('a', 'b')]
     return result
@@ -262,8 +266,9 @@ class ErrorBenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):evaluate_errors(manifest,bad,labels(manifest))
 
     def test_cli_file_bounds_and_report_aliases(self):
-        from sra.cli import _reject_input_overwrite,_same_document
         import argparse
+
+        from sra.cli import _reject_input_overwrite, _same_document
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);source=root/'manifest.json';source.write_text(json.dumps(fixture()))
             with self.assertRaises(ValueError):_read(source,2)

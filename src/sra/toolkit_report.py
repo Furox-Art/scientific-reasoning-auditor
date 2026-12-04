@@ -1,5 +1,6 @@
 """Readable separate findings; all user text is escaped."""
 import json
+
 from sra.report import _safe_md
 
 

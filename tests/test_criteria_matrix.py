@@ -96,8 +96,8 @@ class CriteriaMatrixTests(unittest.TestCase):
         for row in rows.values():
             for reference in row['evidence']:
                 target=report
-                for part in reference['pointer'].split('/')[1:]:
-                    part=part.replace('~1','/').replace('~0','~')
+                for raw_part in reference['pointer'].split('/')[1:]:
+                    part=raw_part.replace('~1','/').replace('~0','~')
                     target=target[int(part)] if isinstance(target,list) else target[part]
                 self.assertIsInstance(target,dict)
 

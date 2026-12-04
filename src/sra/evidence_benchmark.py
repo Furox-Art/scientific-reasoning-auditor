@@ -20,7 +20,7 @@ def _read_rows(path,maximum):
 
 
 def evaluate_scifact(corpus_path,claims_path):
-    from rapidfuzz import fuzz,__version__
+    from rapidfuzz import __version__, fuzz
     records,corpus_hash=_read_rows(corpus_path,40000000)
     claims,claims_hash=_read_rows(claims_path,4000000)
     corpus={}

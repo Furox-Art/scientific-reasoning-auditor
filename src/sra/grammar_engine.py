@@ -28,8 +28,8 @@ _MAX_RESPONSE_BYTES = 3_000_000
 
 
 def _prepare_prose(document: ParsedDocument, excluded_sections: set[str]):
-    text_parts = []
-    spans = []
+    text_parts: list[str] = []
+    spans: list[tuple[int, int, str, int, str]] = []
     position = 0
     for section, body in document.sections.items():
         if section in excluded_sections or not body.strip():

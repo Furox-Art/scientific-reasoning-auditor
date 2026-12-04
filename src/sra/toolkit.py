@@ -10,10 +10,10 @@ from bisect import bisect_right
 from decimal import Context, Decimal, localcontext
 from threading import Lock
 
-from sra.toolkit_spec import KINDS, digest, prepare_toolkit_spec
+from sra.dependent_spec import DEPENDENT_KINDS
 from sra.evidence_spec import EVIDENCE_KINDS
 from sra.method_audit_spec import METHOD_AUDIT_KINDS
-from sra.dependent_spec import DEPENDENT_KINDS
+from sra.toolkit_spec import KINDS, digest, prepare_toolkit_spec
 
 BACKENDS = dict.fromkeys(KINDS[:3],"sympy") | {"unit_conversion":"pint", "statistical_replay":"scipy.stats",
             "claim_candidates":"spacy", "citation_match":"rapidfuzz.fuzz"}
@@ -175,7 +175,13 @@ def verify_prepared_toolkit(prepared):
                 operation=publication_status if item['kind']=='publication_status' else getattr(research_checks,item['kind'])
                 status,details=operation(item,module)
             else:
-                from sra.inspection_calculations import statistical_analysis,statistic_consistency,citation_context,table_compare,figure_svg
+                from sra.inspection_calculations import (
+                    citation_context,
+                    figure_svg,
+                    statistic_consistency,
+                    statistical_analysis,
+                    table_compare,
+                )
                 operation = {"unit_conversion":_units,"statistical_replay":_statistics,
                              "claim_candidates":_candidates,"citation_match":_citations,
                              'statistical_analysis':statistical_analysis,'citation_context':citation_context,

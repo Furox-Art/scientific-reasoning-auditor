@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from sra.benchmark import _get_article, _PMCPATTERN
+from sra.benchmark import _PMCPATTERN, _get_article
 
 _WORKSHEET_KIND = "blinded_validation_worksheet"
 _PACK_KIND = "blinded_validation_pack"

@@ -14,8 +14,8 @@ from __future__ import annotations
 import re
 from decimal import Decimal
 
-from sra.document import without_fenced_code
 from sra import multilingual as _multi
+from sra.document import without_fenced_code
 from sra.models import Finding
 
 #: ``95% CI 1.2 to 3.4``, ``95% CI [1.2, 3.4]``, ``95% confidence interval 0.1–0.9``.

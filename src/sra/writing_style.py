@@ -74,7 +74,7 @@ def style_review(document: ParsedDocument, *, language: str = "en",
         return []
     results = []
     excluded_sections = excluded_sections or set()
-    seen: set[tuple[str, int]] = set()
+    seen: set[tuple[str, int] | tuple[str, int, int]] = set()
     for section, text in document.sections.items():
         if section in excluded_sections:
             continue
@@ -95,9 +95,9 @@ def style_review(document: ParsedDocument, *, language: str = "en",
             if language in ("en", "tr"):
                 for pattern, code, suggestion in (_ENGLISH_PATTERNS if language == "en" else _TURKISH_PATTERNS):
                     for match in pattern.finditer(line):
-                        key = (code, number, match.start())
-                        if key not in seen:
-                            seen.add(key)
+                        match_key = (code, number, match.start())
+                        if match_key not in seen:
+                            seen.add(match_key)
                             results.append({
                                 "code": code, "line": number,
                                 "excerpt": match.group(0),

@@ -3,13 +3,12 @@ import json
 import platform
 import subprocess
 import sys
-from pathlib import Path
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
 
 from sra import __version__
 from sra.document import ParsedDocument
-
 
 AUDITOR_VERSION = __version__
 RULESET_VERSION = "0.10.1"
@@ -204,7 +203,7 @@ def build_manifest(document: ParsedDocument) -> dict:
         "auditor_version": AUDITOR_VERSION,
         "installed_package_version": package_version,
         "ruleset_version": RULESET_VERSION,
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "input": {
             "filename": document.source,
             "format": document.input_format,

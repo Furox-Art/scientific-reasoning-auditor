@@ -1,9 +1,9 @@
 """Actual synthetic Docker integration, including resource/permission failure paths."""
 import hashlib
 import json
-from pathlib import Path
 import sys
 import tempfile
+from pathlib import Path
 
 from replay_analysis import replay_analysis
 

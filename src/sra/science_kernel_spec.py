@@ -116,7 +116,7 @@ def expression(value, atoms, budget, numeric=False, depth=0):
     if not isinstance(op, str) or op not in allowed:
         raise ValueError('Unsupported proof operation.')
     args = rows(value['args'], 16, 1)
-    if (numeric or op in ('implies', 'iff')) and len(args) != 2 or op == 'not' and len(args) != 1 or op in ('and', 'or') and len(args) < 2:
+    if ((numeric or op in ('implies', 'iff')) and len(args) != 2) or (op == 'not' and len(args) != 1) or (op in ('and', 'or') and len(args) < 2):
         raise ValueError('Proof operation arity is invalid.')
     return (op, *(expression(arg, atoms, budget, numeric, depth + 1) for arg in args))
 
@@ -162,7 +162,7 @@ def prepare_science_problem(value):
     for row in rows(spec['facts'], 32):
         fields(row, ('id', 'atom', 'value', 'origin'), ('source_refs',))
         common(row)
-        if not isinstance(row['atom'], str) or row['atom'] not in atoms or row['value'] is not None and type(row['value']) is not bool or row['origin'] not in ('assumption', 'evidence'):
+        if not isinstance(row['atom'], str) or row['atom'] not in atoms or (row['value'] is not None and type(row['value']) is not bool) or row['origin'] not in ('assumption', 'evidence'):
             raise ValueError('Fact atom, Boolean value or origin is invalid.')
         evidence = refs(row.get('source_refs', []))
         if row['origin'] == 'evidence' and not evidence:

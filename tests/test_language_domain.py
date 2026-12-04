@@ -1,20 +1,19 @@
 """Regression tests for paragraph-grounded specialties and local grammar review."""
 import contextlib
 import copy
-import hashlib
 import json
 import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 from urllib.error import URLError
 from urllib.parse import parse_qs
 
 from sra.document import load_document
-from sra.domain_evidence import PROFILES, review_domain
 from sra.domain_adjudication import make_domain_template, validate_domain_adjudication
+from sra.domain_evidence import PROFILES, review_domain
 from sra.grammar_engine import check_local_languagetool
 from sra.writing import audit_academic_writing, writing_report_markdown
 

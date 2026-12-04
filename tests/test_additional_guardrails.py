@@ -11,7 +11,9 @@ from unittest.mock import patch
 from sra.doi import _lookup_datacite
 from sra.labeling import _load_benchmark, build_validation_pack
 from sra.statistical_consistency import (
-    confidence_interval_p_conflict, impossible_p_value, mean_outside_interval,
+    confidence_interval_p_conflict,
+    impossible_p_value,
+    mean_outside_interval,
 )
 from sra.statistics_review import multiplicity_finding
 from sra.tabular_values import table_findings
@@ -80,11 +82,11 @@ class IndependentBugRegressions(unittest.TestCase):
                              "expert_label": False, "reviewer_ids": ["A", "B"],
                              "adjudicated": True}]}
         with tempfile.TemporaryDirectory() as tmp:
-            b, l = Path(tmp) / "benchmark.json", Path(tmp) / "labels.json"
+            b, label_path = Path(tmp) / "benchmark.json", Path(tmp) / "labels.json"
             def evaluate():
                 b.write_text(json.dumps(benchmark), encoding="utf-8")
-                l.write_text(json.dumps(labels), encoding="utf-8")
-                return evaluate_blinded_labels(b, l)
+                label_path.write_text(json.dumps(labels), encoding="utf-8")
+                return evaluate_blinded_labels(b, label_path)
             self.assertEqual(evaluate()["labelled_units"], 1)
             for invalid in (None, "", "g" * 64, "A" * 64):
                 with self.subTest(source_hash=invalid):

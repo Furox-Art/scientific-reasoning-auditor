@@ -70,7 +70,7 @@ def table_statements(text: str) -> list[tuple[str, int, str, str]]:
             continue
         if header is None or len(cells) != len(header):
             continue
-        for heading, cell, key in zip(header, cells, header_keys):
+        for heading, cell, key in zip(header, cells, header_keys, strict=False):
             if not key or not NUMBER.match(cell):
                 continue
             value = cell.replace("\u2212", "-").replace("\u00b7", ".")

@@ -106,7 +106,7 @@ class LiteralStatisticTests(unittest.TestCase):
                 ' text=prefix+" "*190000+end\n'
                 ' result=prepare_inspection(parse_document_text(text,source="test.md",sha256="a"*64))\n'
                 ' assert result["candidates"]==[]')
-        completed = subprocess.run([sys.executable, '-I', '-c', code], capture_output=True, timeout=5)
+        completed = subprocess.run([sys.executable, '-I', '-c', code], capture_output=True, timeout=5, check=False)
         self.assertEqual(completed.returncode, 0, completed.stderr.decode(errors='replace'))
 
     def test_plain_heading_labels_preserve_numbering_and_terminal_punctuation(self):

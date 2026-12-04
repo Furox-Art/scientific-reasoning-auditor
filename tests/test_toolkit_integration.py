@@ -9,12 +9,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from test_toolkit import passage, polynomial, problem
+
 from sra.cli import main
-from sra.document import load_document, SourceIdentityError
+from sra.document import SourceIdentityError, load_document
 from sra.review import review_manuscript
 from sra.review_report import review_markdown
 from sra.toolkit import verify_toolkit_spec
-from test_toolkit import problem, polynomial, passage
 
 
 class ToolkitIntegrationTests(unittest.TestCase):

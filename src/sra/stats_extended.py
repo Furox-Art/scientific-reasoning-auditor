@@ -6,10 +6,17 @@ They do not validate raw data, sampling, experimental design or assumptions.
 from __future__ import annotations
 
 import math
-from typing import Any, Collection
+from collections.abc import Collection
+from typing import Any
 
-from sra.stats import _compare_reported, _finite_number, _finite_result, _group, _display_precision_tolerance, _json_safe_report_value
-
+from sra.stats import (
+    _compare_reported,
+    _display_precision_tolerance,
+    _finite_number,
+    _finite_result,
+    _group,
+    _json_safe_report_value,
+)
 
 SUPPORTED_TESTS = ("welch_t", "one_sample_t", "paired_t", "chi_square_2x2", "fisher_exact_2x2", "two_proportion_z")
 

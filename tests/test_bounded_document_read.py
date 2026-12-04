@@ -1,9 +1,9 @@
 """Avoid full-cap allocations without weakening actual-byte input bounds."""
 import hashlib
-from io import BytesIO
-from pathlib import Path
 import tempfile
 import unittest
+from io import BytesIO
+from pathlib import Path
 from unittest.mock import patch
 
 from sra.document import load_document

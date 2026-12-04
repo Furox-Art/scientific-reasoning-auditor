@@ -2,9 +2,14 @@
 import hashlib
 import operator
 
-from sra.science_kernel_spec import canonical, digest, parse_json, prepare_science_problem
-from sra.science_kernel import report_metadata
 from sra.science_interval import BIT_LIMIT
+from sra.science_kernel import report_metadata
+from sra.science_kernel_spec import (
+    canonical,
+    digest,
+    parse_json,
+    prepare_science_problem,
+)
 
 
 def _bounds(term):
@@ -116,7 +121,7 @@ def _verify(problem, report):
         return False
     if not isinstance(report['claims'], list) or len(report['claims']) != len(problem['claims']):
         return False
-    for row, claim in zip(problem['claims'], report['claims']):
+    for row, claim in zip(problem['claims'], report['claims'], strict=False):
         yes = actual & claim_masks[row['id']]
         no = actual & (universe ^ claim_masks[row['id']])
         if not actual:

@@ -19,8 +19,8 @@ def _dag(nodes,edges):
 
 
 def prepare_research(item,document):
-    from sra.toolkit_spec import _fields,_text,_NAME,number
     from sra.document import SourceIdentityError
+    from sra.toolkit_spec import _NAME, _fields, _text, number
     kind=item['kind']
     base=('id','kind')
     result=dict(item)
@@ -56,7 +56,7 @@ def prepare_research(item,document):
     elif kind=='bias_assessment':
         _fields(item,base+('domains',))
         _fields(item['domains'],BIAS_DOMAINS)
-        for domain,row in item['domains'].items():
+        for _domain,row in item['domains'].items():
             _fields(row,('judgment','source_quote'),('note',))
             if row['judgment'] not in ('concern','no_concern','unknown'):
                 raise ValueError('Bias judgment must be concern, no_concern or unknown.')
@@ -135,7 +135,7 @@ def prepare_research(item,document):
                 _text(group,64)
             normalized.append({'id':ident,'group':group,'time':numeric(row['time'],-1e12,1e12) if row.get('time') is not None else None})
         _fields(item['splits'],('train','test'),('validation',))
-        for split,values in item['splits'].items():
+        for _split,values in item['splits'].items():
             names(values,ids)
             if not values:
                 raise ValueError('Declared partitions must be nonempty.')

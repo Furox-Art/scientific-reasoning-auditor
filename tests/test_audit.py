@@ -6,11 +6,11 @@ import unittest
 from pathlib import Path
 
 from sra.audit import audit_file
-from sra.document import load_document
 from sra.checks import _direction
+from sra.document import load_document
 from sra.graph import validate_reasoning_graph
-from sra.semantic_review import build_semantic_review_template, validate_semantic_review
 from sra.report import to_markdown
+from sra.semantic_review import build_semantic_review_template, validate_semantic_review
 from sra.stats import verify_stats_file, verify_welch_t_test
 
 
@@ -219,7 +219,7 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(
             manifest["input"]["extracted_text_sha256"],
             __import__("hashlib").sha256(
-                "# Methods\nA test was performed.\n# Results\nThe result was stable.".encode("utf-8")
+                b"# Methods\nA test was performed.\n# Results\nThe result was stable."
             ).hexdigest(),
         )
         self.assertEqual(manifest["input"]["format"], "md")
@@ -1111,6 +1111,7 @@ class AuditTests(unittest.TestCase):
 
     def test_graph_fingerprint_covers_and_validator_checks_schema_contract_metadata(self):
         from copy import deepcopy
+
         from sra.graph import graph_fingerprint, validate_reasoning_graph
 
         report = self.audit_text(
@@ -1139,6 +1140,7 @@ class AuditTests(unittest.TestCase):
 
     def test_graph_object_validator_requires_supported_schema_and_canonical_metadata(self):
         from copy import deepcopy
+
         from sra.graph import graph_fingerprint, validate_reasoning_graph_object
 
         graph = self.audit_text(
@@ -1191,6 +1193,7 @@ class AuditTests(unittest.TestCase):
 
     def test_graph_object_validator_checks_complete_node_and_edge_schemas(self):
         from copy import deepcopy
+
         from sra.graph import graph_fingerprint, validate_reasoning_graph_object
 
         graph = self.audit_text(
@@ -1222,6 +1225,7 @@ class AuditTests(unittest.TestCase):
 
     def test_graph_object_validator_rejects_unknown_top_level_fields(self):
         from copy import deepcopy
+
         from sra.graph import validate_reasoning_graph_object
 
         graph = self.audit_text(
@@ -1592,6 +1596,7 @@ class AuditTests(unittest.TestCase):
         import sys
         from types import SimpleNamespace
         from unittest.mock import patch
+
         from sra.audit import build_review_template
 
         text = (
@@ -1600,9 +1605,10 @@ class AuditTests(unittest.TestCase):
             "# Conclusion\nThe intervention increased the measured score."
         )
         raw_pdf_bytes = b"%PDF-FAKE-RAW-SOURCE-FOR-HASH-SEPARATION"
-        fake_reader = lambda _path: SimpleNamespace(
-            pages=[SimpleNamespace(extract_text=lambda: text)]
-        )
+        def fake_reader(_path):
+            return SimpleNamespace(
+                    pages=[SimpleNamespace(extract_text=lambda: text)]
+                )
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "paper.pdf"
             source.write_bytes(raw_pdf_bytes)
@@ -1629,6 +1635,7 @@ class AuditTests(unittest.TestCase):
 
     def test_graph_validator_rejects_empty_graph_and_missing_claim_links(self):
         from copy import deepcopy
+
         from sra.graph import graph_fingerprint, validate_reasoning_graph_object
 
         text = (
@@ -1733,6 +1740,7 @@ class AuditTests(unittest.TestCase):
 
     def test_semantic_review_rejects_malformed_graph_without_raising(self):
         from copy import deepcopy
+
         from sra.graph import graph_fingerprint, validate_reasoning_graph_object
 
         text = (
@@ -1780,6 +1788,7 @@ class AuditTests(unittest.TestCase):
 
     def test_semantic_review_rejects_unhashable_graph_node_type_without_raising(self):
         from copy import deepcopy
+
         from sra.graph import graph_fingerprint, validate_reasoning_graph_object
 
         text = (
@@ -1813,6 +1822,7 @@ class AuditTests(unittest.TestCase):
 
     def test_semantic_review_rejects_retargeted_evidence_after_fingerprint_rebuild(self):
         from copy import deepcopy
+
         from sra.graph import (
             _edge_id,
             _stable_id,
@@ -1891,6 +1901,7 @@ class AuditTests(unittest.TestCase):
 
     def test_legacy_semantic_reviews_v11_and_v12_remain_importable(self):
         from copy import deepcopy
+
         from sra.graph import legacy_graph_fingerprint_v1_1
 
         text = (
@@ -1933,8 +1944,8 @@ class AuditTests(unittest.TestCase):
 
     def test_semantic_review_rejects_graph_bound_to_different_manuscript_hash(self):
         from copy import deepcopy
+
         from sra.graph import graph_fingerprint, validate_reasoning_graph_object
-        from sra.semantic_review import build_semantic_review_template
 
         text = (
             "# Methods\nA randomized study was conducted.\n"
@@ -2265,6 +2276,7 @@ class StatisticalVerificationTests(unittest.TestCase):
 
     def test_precision_tolerance_rejects_decimal_resolution_below_float_range(self):
         from decimal import Decimal
+
         from sra.stats import _display_precision_tolerance
 
         precise_one = Decimal("1." + "0" * 400)
@@ -2444,6 +2456,7 @@ class StatisticalVerificationTests(unittest.TestCase):
         import contextlib
         import io
         from unittest.mock import patch
+
         from sra.cli import main
 
         with tempfile.TemporaryDirectory() as directory:
@@ -2467,6 +2480,7 @@ class StatisticalVerificationTests(unittest.TestCase):
         import contextlib
         import io
         from unittest.mock import patch
+
         from sra.cli import main
 
         with tempfile.TemporaryDirectory() as directory:
@@ -2505,6 +2519,7 @@ class ModelClientTests(unittest.TestCase):
 
     def test_model_api_response_body_reads_are_bounded(self):
         import io
+
         from sra.model_client import _read_bounded_response
 
         class FakeResponse:
@@ -2533,6 +2548,7 @@ class ModelClientTests(unittest.TestCase):
 
     def test_model_api_rejects_non_ascii_or_non_decimal_content_length(self):
         import io
+
         from sra.model_client import _read_bounded_response
 
         class FakeResponse:
@@ -2554,9 +2570,13 @@ class ModelClientTests(unittest.TestCase):
 
     def test_model_api_http_error_body_also_uses_bounded_reader(self):
         import io
-        from urllib.error import HTTPError
         from unittest.mock import patch
-        from sra.model_client import MAX_MODEL_API_RESPONSE_BYTES, request_single_model_review
+        from urllib.error import HTTPError
+
+        from sra.model_client import (
+            MAX_MODEL_API_RESPONSE_BYTES,
+            request_single_model_review,
+        )
 
         error_body = io.BytesIO(b"")
         error = HTTPError(
@@ -2610,6 +2630,7 @@ class ModelClientTests(unittest.TestCase):
 
     def test_single_model_requires_single_template_and_api_key(self):
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
         with self.assertRaises(ValueError):
             request_single_model_review({"review_mode":"parallel"}, "paper", model="m", base_url="https://example.test/v1")
@@ -2621,6 +2642,7 @@ class ModelClientTests(unittest.TestCase):
     def test_authenticated_request_opener_installs_redirect_blocker(self):
         from unittest.mock import Mock, patch
         from urllib.request import Request
+
         from sra.model_client import _NoRedirectHandler, _open_api_request
 
         request = Request("https://trusted.example/v1/chat/completions", data=b"{}")
@@ -2635,6 +2657,7 @@ class ModelClientTests(unittest.TestCase):
     def test_local_http_opener_bypasses_environment_proxies(self):
         from unittest.mock import Mock, patch
         from urllib.request import ProxyHandler, Request
+
         from sra.model_client import _NoRedirectHandler, _open_api_request
 
         request = Request("http://127.0.0.1:8000/v1/chat/completions", data=b"{}")
@@ -2652,6 +2675,7 @@ class ModelClientTests(unittest.TestCase):
     def test_all_ipv4_loopback_addresses_are_allowed_for_local_http(self):
         import json
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
 
         class FakeResponse:
@@ -2678,6 +2702,7 @@ class ModelClientTests(unittest.TestCase):
         import threading
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
 
         observed = {
@@ -2762,6 +2787,7 @@ class ModelClientTests(unittest.TestCase):
         from email.message import Message
         from urllib.error import HTTPError
         from urllib.request import Request
+
         from sra.model_client import _NoRedirectHandler
 
         request = Request(
@@ -2778,8 +2804,8 @@ class ModelClientTests(unittest.TestCase):
         self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
 
     def test_single_model_rejects_nonstandard_constants_in_provider_envelope(self):
-        import json
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
 
         class FakeResponse:
@@ -2798,6 +2824,7 @@ class ModelClientTests(unittest.TestCase):
 
     def test_single_model_rejects_remote_plain_http_before_sending_api_key(self):
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
 
         with patch.dict("os.environ", {"SRA_TEST_KEY": "must-not-leak"}):
@@ -2811,6 +2838,7 @@ class ModelClientTests(unittest.TestCase):
 
     def test_single_model_rejects_empty_query_and_fragment_delimiters(self):
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
 
         with patch.dict("os.environ", {"SRA_TEST_KEY": "test-key"}):
@@ -2830,6 +2858,7 @@ class ModelClientTests(unittest.TestCase):
     def test_single_model_accepts_encoded_query_fragment_characters_in_path(self):
         import json
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
 
         class FakeResponse:
@@ -2852,6 +2881,7 @@ class ModelClientTests(unittest.TestCase):
 
     def test_single_model_rejects_credentials_and_query_in_base_url(self):
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
 
         with patch.dict("os.environ", {"SRA_TEST_KEY": "test-key"}):
@@ -2875,6 +2905,7 @@ class ModelClientTests(unittest.TestCase):
         import io
         import math
         from unittest.mock import patch
+
         from sra.cli import main
 
         with tempfile.TemporaryDirectory() as directory:
@@ -2904,6 +2935,7 @@ class ModelClientTests(unittest.TestCase):
     def test_single_model_posts_to_openai_compatible_endpoint(self):
         import json
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
 
         class FakeResponse:

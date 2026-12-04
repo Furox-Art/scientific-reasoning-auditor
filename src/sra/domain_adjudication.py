@@ -168,18 +168,18 @@ def validate_domain_adjudication(
             "automatic_candidate_found": predicted,
             "adjudicated_verdict": final,
         })
-    ids = sorted(reviewer_ids_seen)
-    agreement_counts = {name: Counter() for name in ids}
+    reviewer_id_list = sorted(reviewer_ids_seen)
+    agreement_counts: dict[str, Counter[str]] = {name: Counter() for name in reviewer_id_list}
     matched_verdicts = 0
     for item in provided:
         votes = {r["reviewer_id"].strip(): r["verdict"] for r in item["reviewer_assessments"]}
-        for name in ids:
+        for name in reviewer_id_list:
             agreement_counts[name][votes[name]] += 1
-        matched_verdicts += votes[ids[0]] == votes[ids[1]]
+        matched_verdicts += votes[reviewer_id_list[0]] == votes[reviewer_id_list[1]]
     n = len(provided)
     agreement = matched_verdicts / n
     chance = sum(
-        agreement_counts[ids[0]][label] / n * agreement_counts[ids[1]][label] / n
+        agreement_counts[reviewer_id_list[0]][label] / n * agreement_counts[reviewer_id_list[1]][label] / n
         for label in VERDICTS
     )
     kappa = (agreement - chance) / (1 - chance) if chance < 1 else None

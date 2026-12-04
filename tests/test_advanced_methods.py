@@ -3,10 +3,11 @@ import copy
 import itertools
 import math
 import unittest
-from unittest.mock import patch
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from test_dependent_data import clustered, run
+
 from sra.toolkit_spec import prepare_toolkit_spec
 
 
@@ -36,7 +37,7 @@ class AdvancedMethodTests(unittest.TestCase):
         self.assertAlmostEqual(d['standard_error'],math.sqrt(4/3),places=6)
         self.assertEqual(d['group_count'],3)
         self.assertFalse(d['variance_component_uncertainty_propagated'])
-        for value,mean in zip(d['group_effects'],[0,2,4]):
+        for value,mean in zip(d['group_effects'],[0,2,4], strict=False):
             self.assertAlmostEqual(value['conditional_blup'],3.5/4*(mean-2),places=5)
 
     def test_reml_matches_independent_dense_scalar_optimization(self):
@@ -203,11 +204,10 @@ class AdvancedMethodTests(unittest.TestCase):
         item=bootstrap();item['y']=['1.0000000000000000000001','1']+item['y'][2:]
         self.assertEqual(run(item)['status'],'UNDETERMINED')
         item=bootstrap();item['x']=[[x] for x in [0,1,2]*4]
-        item['y']=[3+2*x+r for x,r in zip([0,1,2]*4,[1,-2,1]*4)]
+        item['y']=[3+2*x+r for x,r in zip([0,1,2]*4,[1,-2,1]*4, strict=False)]
         self.assertIn('observed_bootstrap_studentization_unresolved',run(item)['details']['unassessed_checks'])
 
     def test_undefined_bootstrap_replicates_do_not_become_dropped_successes(self):
-        import numpy as np
         from sra.advanced_checks import _wild_projection
         calls=[0]
         def fit(original,values,np):
@@ -312,11 +312,12 @@ class AdvancedMethodTests(unittest.TestCase):
     def test_source_binding_criteria_and_benchmark_abstention(self):
         import tempfile
         from pathlib import Path
+
         from sra.document import load_document
-        from sra.review import review_manuscript
-        from sra.toolkit_spec import digest
         from sra.error_benchmark import run_error_benchmark
         from sra.json_utils import canonical_json
+        from sra.review import review_manuscript
+        from sra.toolkit_spec import digest
         text='# Synthetic methods\nDeclared grouped estimates and cluster design only.\n'
         checks=[multilevel(),bootstrap(),power()]
         with tempfile.TemporaryDirectory() as directory:

@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from test_dependent_data import clustered, run
+
 from sra.toolkit_spec import prepare_toolkit_spec
 
 

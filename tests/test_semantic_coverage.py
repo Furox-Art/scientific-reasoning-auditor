@@ -17,7 +17,6 @@ from sra.semantic_review import (
     validate_semantic_review,
 )
 
-
 TEXT = (
     "# Methods\nThis observational cohort included patients.\n"
     "# Results\nThe intervention increased recovery by five units.\n"

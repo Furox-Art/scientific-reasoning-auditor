@@ -3,15 +3,16 @@ import copy
 import hashlib
 import io
 import json
-from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
 import zipfile
+from pathlib import Path
+from unittest.mock import patch
 
-from tools.error_review_pack import build_pack, main, merge_reviews, review_sheet
-from sra.error_benchmark import prepare_manifest
 from test_error_benchmark import fixture
+
+from sra.error_benchmark import prepare_manifest
+from tools.error_review_pack import build_pack, main, merge_reviews, review_sheet
 
 
 def completed(cohort, slot):

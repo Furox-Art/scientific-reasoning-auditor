@@ -19,12 +19,12 @@ from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 from statistics import NormalDist
-from typing import Any
+from typing import Any, cast
 
-from sra.json_utils import reject_duplicate_keys
 from sra import __version__
+from sra.json_utils import reject_duplicate_keys
 from sra.provenance import _package_version, _source_revision, _source_tree_sha256
-from sra.stats import _finite_number, _display_precision_tolerance
+from sra.stats import _display_precision_tolerance, _finite_number
 
 _UNIT_KEYS = frozenset(("kg", "m", "s", "A", "K", "mol", "cd"))
 _RATIO_MEASURES = frozenset(("risk_ratio", "odds_ratio", "hazard_ratio", "rate_ratio"))
@@ -252,8 +252,8 @@ def _math_expr(node: ast.AST, dims: Mapping, values: Mapping | None) -> tuple[di
                 out_u = left_u
             if left_v is None or right_v is None:
                 return out_u, None
-            result = left_v + right_v if isinstance(node.op, ast.Add) else left_v - right_v
-            return out_u, _bounded_rational(result, "additive result")
+            sum_result = left_v + right_v if isinstance(node.op, ast.Add) else left_v - right_v
+            return out_u, _bounded_rational(sum_result, "additive result")
         if isinstance(node.op, ast.Mult):
             out_u = _combined(left_u, right_u)
             result = None if left_v is None or right_v is None else _bounded_rational(left_v * right_v, "product")
@@ -265,7 +265,7 @@ def _math_expr(node: ast.AST, dims: Mapping, values: Mapping | None) -> tuple[di
             result = None if left_v is None or right_v is None else _bounded_rational(left_v / right_v, "quotient")
             return out_u, result
         exponent = (node.right.value if isinstance(node.right, ast.Constant)
-                    else -node.right.operand.value
+                    else -cast(int, node.right.operand.value)
                     if isinstance(node.right, ast.UnaryOp)
                     and isinstance(node.right.op, ast.USub)
                     and isinstance(node.right.operand, ast.Constant)
@@ -327,7 +327,8 @@ def _dimension_equation(item: Mapping) -> dict:
 def _counts(value: Any, field: str) -> tuple[int, int]:
     counts = _obj(value, field)
     events, total = counts.get("events"), counts.get("total")
-    if any(isinstance(x, bool) or not isinstance(x, int) for x in (events, total)):
+    if (isinstance(events, bool) or not isinstance(events, int)
+            or isinstance(total, bool) or not isinstance(total, int)):
         raise ValueError(f"{field}.events and .total must be integer counts.")
     if total <= 0 or events < 0 or events > total:
         raise ValueError(f"{field} requires 0 <= events <= total and total >= 1.")

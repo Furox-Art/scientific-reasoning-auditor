@@ -6,8 +6,8 @@ SCALES = ('mean_difference', 'standardized_mean_difference', 'log_risk_ratio', '
 
 
 def prepare_advanced(item):
+    from sra.dependent_spec import _covariance, _identifier, _numeric, prepare_dependent
     from sra.toolkit_spec import _fields, _text
-    from sra.dependent_spec import _numeric, _identifier, _covariance, prepare_dependent
     kind, base = item['kind'], ('id', 'kind')
     result = dict(item)
     if kind == 'multilevel_meta_analysis':

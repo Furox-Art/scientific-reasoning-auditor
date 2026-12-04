@@ -14,8 +14,8 @@ from typing import Any
 from sra.audit import audit_parsed_document
 from sra.document import ParsedDocument, SourceIdentityError, load_document
 from sra.model_client import request_single_model_review
-from sra.report import _safe_md
 from sra.pdf_visual import MAX_VISION_PAGES, pdf_page_image_url
+from sra.report import _safe_md
 
 MAX_INPUT_BYTES = 20 * 1024 * 1024
 MAX_EXTRACTED_CHARS = 480_000
@@ -81,7 +81,7 @@ def _chunks(text: str, size: int) -> list[dict[str, Any]]:
         raise ValueError("Extracted text exceeds the 480000-character review limit; no partial review was produced.")
     if not text.strip():
         raise ValueError("The manuscript has no extractable text.")
-    parts = []
+    parts: list[dict[str, Any]] = []
     start = 0
     while start < len(text):
         end = min(start + size, len(text))
@@ -356,8 +356,8 @@ def paper_review_markdown(report: dict[str, Any]) -> str:
         f"- **Source:** {_safe_md(report['source'])}",
         f"- **SHA-256:** {_safe_md(report['source_sha256'])}",
         f"- **Model:** {_safe_md(report['model'])}",
-        f"- **Extracted text reviewed:** {report['covered_characters']}/{report['extracted_characters']} characters, "
-        f"{report['chunks_reviewed']}/{report['chunk_count']} chunks", "",
+        (f"- **Extracted text reviewed:** {report['covered_characters']}/{report['extracted_characters']} characters, "
+         f"{report['chunks_reviewed']}/{report['chunk_count']} chunks"), "",
         "## Whole-paper explanation and scientific assessment", "",
     ]
     pdf = report.get("pdf_extraction") or {}
@@ -394,8 +394,8 @@ def paper_review_markdown(report: dict[str, Any]) -> str:
         for criticism in item["critiques"]:
             location = f"page {criticism['source_page']}, " if criticism.get("source_page") else ""
             lines.extend([
-                f"- **{criticism['severity'].upper()} · {location}line {criticism['line']}:** "
-                f"{_safe_md(criticism['issue'])}",
+                (f"- **{criticism['severity'].upper()} · {location}line {criticism['line']}:** "
+                 f"{_safe_md(criticism['issue'])}"),
                 f"    - Evidence: {_safe_md(criticism['quote'])}",
                 f"    - Reason: {_safe_md(criticism['reason'])}",
                 f"    - Suggested check: {_safe_md(criticism['recommendation'])}",

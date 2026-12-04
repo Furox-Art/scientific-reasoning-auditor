@@ -49,7 +49,7 @@ def _number(value: Fraction, sort: str) -> Term:
     return Term("number", sort, str(value))
 
 
-def parse_expression(expression: str, variables: dict[str, str]) -> tuple[Term, int]:
+def parse_expression(expression: Any, variables: dict[str, str]) -> tuple[Term, int]:
     if not isinstance(expression, str) or not expression.strip() or len(expression) > 512:
         raise ValueError("Expressions must contain 1 to 512 characters.")
     expression = expression.strip()
@@ -73,7 +73,7 @@ def parse_expression(expression: str, variables: dict[str, str]) -> tuple[Term, 
                 return Term("boolean", "Bool", node.value)
             if type(node.value) not in (int, float):
                 raise ValueError("Only Boolean and numeric literals are supported.")
-            token = ast.get_source_segment(expression, node)
+            token = ast.get_source_segment(expression, node) or ""
             if len(token) > 64:
                 raise ValueError("Numeric literal exceeds 64 characters.")
             decimal = re.fullmatch(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]([+-]?[0-9]+))?", token)
@@ -120,13 +120,13 @@ def parse_expression(expression: str, variables: dict[str, str]) -> tuple[Term, 
                 return _number(value, sort)
             return Term(op, sort, args=(left, right))
         if isinstance(node, ast.Compare):
-            terms = [visit(node.left, depth + 1)] + [visit(part, depth + 1) for part in node.comparators]
+            compare_terms = [visit(node.left, depth + 1)] + [visit(part, depth + 1) for part in node.comparators]
             operations = {ast.Eq: "eq", ast.NotEq: "ne", ast.Lt: "lt", ast.LtE: "le", ast.Gt: "gt", ast.GtE: "ge"}
             comparisons = []
-            for left, right, operation in zip(terms, terms[1:], node.ops):
+            for left, right, operation in zip(compare_terms, compare_terms[1:], node.ops, strict=False):
                 op = operations.get(type(operation))
                 numeric = left.sort in _NUMERIC and right.sort in _NUMERIC
-                if op is None or not (numeric or left.sort == right.sort == "Bool" and op in ("eq", "ne")):
+                if op is None or not (numeric or (left.sort == right.sort == "Bool" and op in ("eq", "ne"))):
                     raise ValueError("Incompatible comparison types or operator.")
                 comparisons.append(Term(op, "Bool", args=(left, right)))
             return comparisons[0] if len(comparisons) == 1 else Term("and", "Bool", args=tuple(comparisons))
@@ -169,7 +169,7 @@ def prepare_logic_spec(value: dict | str, document: ParsedDocument | None = None
     seen, terms, groups, total_nodes = set(), {}, {}, 0
     for name, maximum in (("assumptions", 64), ("claims", 32)):
         items = spec.get(name)
-        if not isinstance(items, list) or len(items) > maximum or name == "claims" and not items:
+        if not isinstance(items, list) or len(items) > maximum or (name == "claims" and not items):
             raise ValueError(f"{name} must be a bounded array; at least one claim is required.")
         records = []
         for item in items:
@@ -184,7 +184,7 @@ def prepare_logic_spec(value: dict | str, document: ParsedDocument | None = None
             if total_nodes > 5000:
                 raise ValueError("Logic problem exceeds the total 5000-node bound.")
             terms[identity] = term
-            source = {"status": "not_provided"}
+            source: dict[str, Any] = {"status": "not_provided"}
             line = item.get("line")
             if line is not None and (type(line) is not int or line < 1):
                 raise ValueError("Source line must be a positive integer.")

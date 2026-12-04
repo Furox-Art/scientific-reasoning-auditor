@@ -1,15 +1,15 @@
 """Known evidence gaps and sampling uncertainty must not become false passes."""
 import copy
-from decimal import localcontext
 import json
 import math
+import unittest
+import warnings
+from decimal import localcontext
 from pathlib import Path
 from types import SimpleNamespace
-import unittest
 from unittest.mock import patch
-import warnings
 
-from sra.measurement_uncertainty import normal_agreement_confidence, confidence_decision
+from sra.measurement_uncertainty import confidence_decision, normal_agreement_confidence
 from sra.toolkit import verify_toolkit_spec
 from sra.toolkit_spec import prepare_toolkit_spec
 
@@ -160,7 +160,7 @@ class MeasurementConfidenceTests(unittest.TestCase):
             with patch('sra.measurement_uncertainty._stats',return_value=backend):
                 self.assertEqual(check(item)['details']['confidence_region']['reason'],'invalid_or_warned_quantiles')
         def warned(*args):
-            warnings.warn('numerical',RuntimeWarning)
+            warnings.warn('numerical',RuntimeWarning,stacklevel=2)
             return 1
         backend=SimpleNamespace(t=SimpleNamespace(ppf=warned),chi2=SimpleNamespace(ppf=lambda *args:1))
         with patch('sra.measurement_uncertainty._stats',return_value=backend):

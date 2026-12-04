@@ -7,7 +7,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from sra.scientific_validation import (
-    _MAX_BYTES, verify_scientific_file, verify_scientific_spec,
+    _MAX_BYTES,
+    verify_scientific_file,
+    verify_scientific_spec,
 )
 
 

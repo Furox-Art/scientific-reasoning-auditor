@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from sra.error_benchmark import bounded_json, error_label_template, run_error_benchmark
-from sra.error_evaluation import evaluate_errors, error_benchmark_markdown
+from sra.error_evaluation import error_benchmark_markdown, evaluate_errors
 from sra.outputs import reject_existing_outputs, write_new
 
 COMMANDS = ('benchmark-errors', 'error-label-template', 'evaluate-errors')
@@ -46,7 +46,7 @@ def execute_error_command(args, parser, protect, same_document):
         contents = [json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False)]
         if not template:
             contents.append(error_benchmark_markdown(report))
-        for target, content in zip(targets, contents):
+        for target, content in zip(targets, contents, strict=False):
             write_new(parser, target, content)
     except (OSError, ValueError, TypeError, RuntimeError, RecursionError) as exc:
         parser.error(f'Error benchmark could not complete ({type(exc).__name__}); check frozen inputs and optional backends.')

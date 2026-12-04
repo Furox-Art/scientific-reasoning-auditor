@@ -2,8 +2,15 @@
 import hashlib
 import json
 
-from sra.science_kernel_spec import MAX_BYTES, ENGINE_VERSION, LIMITATIONS, digest, kernel_digest, prepare_science_problem
 from sra.science_interval import observation
+from sra.science_kernel_spec import (
+    ENGINE_VERSION,
+    LIMITATIONS,
+    MAX_BYTES,
+    digest,
+    kernel_digest,
+    prepare_science_problem,
+)
 
 
 def _intersect(entries, universe):

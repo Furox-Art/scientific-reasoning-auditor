@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from pdf_table_fixture import table_pdf
+
 from sra.audit import audit_file
 from sra.tabular_values import table_findings, table_statements
 

@@ -1,5 +1,4 @@
 """Exact rational enclosure arithmetic for native kernel observations."""
-from fractions import Fraction
 
 BIT_LIMIT = 4096
 

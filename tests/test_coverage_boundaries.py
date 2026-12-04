@@ -18,7 +18,6 @@ from unittest.mock import patch
 from sra import checks, document, graph, model_client, provenance, report, stats
 from sra.audit import audit_file
 
-
 MANUSCRIPT = (
     "# Methods\nThis observational cohort included patients.\n"
     "# Results\nThe intervention increased recovery by five units.\n"
@@ -234,7 +233,7 @@ class GraphAndChecksBoundaryTests(unittest.TestCase):
             "# Conclusion\nThe treatment decreased glucose in patients."
         )
         doc = document.parse_document_text(source, sha256="a" * 64)
-        findings, candidates, relations = checks.build_findings(doc)
+        _findings, candidates, relations = checks.build_findings(doc)
         self.assertTrue(any(r["relation"] == "possible_directional_contradiction" for r in relations))
         g = graph.build_reasoning_graph(doc, candidates, relations)
         self.assertTrue(any(e["relation"] == "possible_contradiction_candidate" for e in g["edges"]))
@@ -380,7 +379,7 @@ class FinalStatementCoverageTests(unittest.TestCase):
             "# Conclusion\nThe intervention increased recovery by five units."
         )
         doc = document.parse_document_text(source, sha256="a" * 64)
-        findings, candidates, relations = checks.build_findings(doc)
+        _findings, candidates, relations = checks.build_findings(doc)
         built = graph.build_reasoning_graph(doc, candidates, relations)
         self.assertIn(
             "qualifies_claim_candidate",

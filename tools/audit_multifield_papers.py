@@ -3,17 +3,15 @@ from __future__ import annotations
 
 import argparse
 import copy
-from collections import Counter
 import hashlib
 import json
-import os
-from pathlib import Path
 import platform
 import re
-import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parents[1] / "benchmarks/pilots/multifield-20261116"
 SEED = "85908ff2a73ec626b0b63caa6adf0199bc94be9bd5c89bd79f5fed6872471590"
@@ -142,7 +140,6 @@ def text(node):
               "ref", "table", "table-wrap", "caption", "abstract", "disp-formula",
               "alternatives", "tex-math"}
     def emit(element):
-        tag = element.tag.rsplit("}", 1)[-1]
         value = element.text or ""
         for child in element:
             child_tag = child.tag.rsplit("}", 1)[-1]
@@ -276,9 +273,9 @@ def stable(report):
 def execute_paper(row, out):
     """Retain both raw runs and any failure; never drop later selected papers."""
     from sra.document import load_document
+    from sra.domain_adjudication import make_domain_template
     from sra.review import review_document
     from sra.review_report import review_markdown
-    from sra.domain_adjudication import make_domain_template
 
     item = dict(doi=row["doi"], stratum=row["stratum"], source_status=row["status"],
                 scientific_accuracy=None, human_labels=None, human_full_reading=False)
@@ -382,8 +379,8 @@ def run(out):
                      "No independent human gold labels; precision, recall and scientific accuracy not estimated."])
     save(out / "summary.json", encoded(summary))
     lines = ["# Multi-field real-paper execution audit", "", summary["scope"], "",
-             f"Selected: {summary['selected']}; full texts available: {summary['available']}; "
-             f"requested execution complete: {summary['completed']}; repeat agreement: {summary['repeat_equal']}.",
+             (f"Selected: {summary['selected']}; full texts available: {summary['available']}; "
+              f"requested execution complete: {summary['completed']}; repeat agreement: {summary['repeat_equal']}."),
              "Scientific-error accuracy: not estimated. New human labels: 0.", "",
              "| Stratum | Frame | Selected | Fraction |", "| --- | ---: | ---: | ---: |"]
     for row in summary["strata"]:

@@ -1,9 +1,9 @@
 """Numerical diagnostics and explicitly non-semantic evidence inspection."""
 import math
-from bisect import bisect_right
 import re
 import warnings
-from decimal import Context,Decimal,localcontext
+from bisect import bisect_right
+from decimal import Context, Decimal, localcontext
 from xml.etree import ElementTree
 
 
@@ -18,7 +18,7 @@ def statistic_consistency(item,stats):
         details['meaning']='Unknown test direction or unresolved df rounding/precision; no consistency verdict. Confirm the direction and exact df from the analysis.'
         return 'UNDETERMINED',details
     degrees=[float(v) for v in item['df']]
-    details['backend_df_conversion_exact']=all(Decimal.from_float(value)==Decimal(raw) for value,raw in zip(degrees,item['df']))
+    details['backend_df_conversion_exact']=all(Decimal.from_float(value)==Decimal(raw) for value,raw in zip(degrees,item['df'], strict=False))
     if not details['backend_df_conversion_exact']:
         details['meaning']='Exact decimal df cannot be preserved by the float backend; no consistency verdict. Parameter-conversion uncertainty is not bounded.'
         return 'UNDETERMINED',details
@@ -136,12 +136,12 @@ def statistical_analysis(item,stats):
     with _STATISTICS_LOCK,warnings.catch_warnings(record=True) as alerts:
         warnings.simplefilter('always')
         if operation=='linear_regression':
-            pairs=list(zip(item['x'],item['y']))
+            pairs=list(zip(item['x'],item['y'], strict=False))
             complete=[(float(x),float(y)) for x,y in pairs if x is not None and y is not None]
             missing=len(pairs)-len(complete)
             if (missing and item['missing_policy']=='report') or len(complete)<3:
                 return 'UNDETERMINED',{'meaning':meaning,'missing_pairs':missing,'complete_pairs':len(complete),'missing_policy':item['missing_policy']}
-            x,y=zip(*complete)
+            x,y=zip(*complete, strict=False)
             result=stats.linregress(x,y,alternative='two-sided')
             computed={'slope':float(result.slope),'intercept':float(result.intercept),'r_squared':float(result.rvalue**2),
                       'p_value':float(result.pvalue),'slope_standard_error':float(result.stderr)}
@@ -197,7 +197,7 @@ def citation_context(item,fuzz):
 
 
 def table_compare(item,backend):
-    from sra.toolkit_spec import number,digest
+    from sra.toolkit_spec import digest, number
     (left_header,left),(right_header,right)=item['tables']
     mismatches=[]
     if set(left_header)!=set(right_header):

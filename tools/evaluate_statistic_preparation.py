@@ -1,15 +1,15 @@
 """Offline post-hoc source extraction/replay controls, never paper-error accuracy."""
 import argparse
-from collections import Counter
-from decimal import Decimal, localcontext
 import hashlib
 import json
+from collections import Counter
+from decimal import Decimal, localcontext
 from pathlib import Path
 
 import sra
 from sra.document import parse_document_text
 from sra.inspection import prepare_inspection
-from sra.toolkit import verify_toolkit_spec, _numerical_environment
+from sra.toolkit import _numerical_environment, verify_toolkit_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / 'benchmarks/pilots/statistic-preparation-20261116'
@@ -75,7 +75,7 @@ def evaluate():
             actual = result['details'].get('computed_p_interval')
             reference_matches = (isinstance(actual, list) and len(actual) == 2 and
                 all(abs(Decimal.from_float(a) - b) < Decimal('1e-14')
-                    for a, b in zip(actual, (lower, upper))))
+                    for a, b in zip(actual, (lower, upper), strict=False)))
             row.update(conditional_result=result,
                 conditional_reference='Central chi-square upper tail, exact df=2, printed decimal rounding.',
                 reference_appropriateness_for_paper='NOT_ESTABLISHED',
@@ -145,7 +145,7 @@ def main():
     if any(p.exists() or p.is_symlink() for p in targets):
         raise FileExistsError('Choose a fresh output prefix; existing results are preserved.')
     report = evaluate()
-    for path, value in zip(targets, (json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + '\n', markdown(report))):
+    for path, value in zip(targets, (json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + '\n', markdown(report)), strict=False):
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('x', encoding='utf-8', newline='\n') as stream:
             stream.write(value)

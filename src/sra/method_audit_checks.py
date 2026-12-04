@@ -1,8 +1,16 @@
 """Conditional record comparisons; never a global scientific adequacy verdict."""
-from datetime import date
-from decimal import Context, Decimal, DivisionByZero, InvalidOperation, Overflow, ROUND_HALF_EVEN, localcontext
 import math
 import statistics
+from datetime import date
+from decimal import (
+    ROUND_HALF_EVEN,
+    Context,
+    Decimal,
+    DivisionByZero,
+    InvalidOperation,
+    Overflow,
+    localcontext,
+)
 
 from sra.method_audit_spec import TARGET_FIELDS
 
@@ -103,7 +111,7 @@ def measurement_agreement(item, backend):
                       capitals=1, clamp=0, flags=[], traps=[InvalidOperation, DivisionByZero, Overflow])
     with localcontext(context):
         differences = [float(Decimal(measured) - Decimal(reference)) for reference, measured in
-                       zip(item['reference'], item['measured'])]
+                       zip(item['reference'], item['measured'], strict=False)]
     mean = math.fsum(differences) / len(differences)
     sd = statistics.stdev(differences)
     limits = [mean - 1.96 * sd, mean + 1.96 * sd]
@@ -118,7 +126,7 @@ def measurement_agreement(item, backend):
     if band is not None:
         bounds = [float(band[key]) for key in ('lower', 'upper')]
         boundary = any(abs(limit - bound) <= 16 * max(math.ulp(limit), math.ulp(bound), math.ulp(sd), math.ulp(mean))
-                       for limit, bound in zip(limits, bounds))
+                       for limit, bound in zip(limits, bounds, strict=False))
         if boundary:
             unknown.append('floating_point_boundary')
         if not unknown:
@@ -126,7 +134,10 @@ def measurement_agreement(item, backend):
     confidence = None
     decision = 'UNDETERMINED' if unknown else 'VERIFIED' if agreement else 'REFUTED'
     if 'confidence_level' in item:
-        from sra.measurement_uncertainty import normal_agreement_confidence, confidence_decision
+        from sra.measurement_uncertainty import (
+            confidence_decision,
+            normal_agreement_confidence,
+        )
         if any(item[key] is not True for key in ('independent_pairs', 'normal_differences', 'constant_bias_and_variance')) or sd == 0:
             confidence = dict(status='UNDETERMINED', reason='assumptions_or_dispersion_unresolved')
         else:
@@ -144,7 +155,7 @@ def measurement_agreement(item, backend):
         'decision_basis': 'simultaneous_confidence_bounds' if 'confidence_level' in item else 'estimated_limits',
         'unit': item['unit'], 'n_pairs': len(differences),
         'pairs': [dict(reference=reference, measured=measured, difference=difference) for reference, measured, difference in
-                  zip(item['reference'], item['measured'], differences)],
+                  zip(item['reference'], item['measured'], differences, strict=False)],
         'mean_difference': mean, 'sample_sd_difference': sd,
         'rmse': math.sqrt(math.fsum(value * value for value in differences) / len(differences)),
         'estimated_limits_of_agreement': {'lower': limits[0], 'upper': limits[1], 'sd_multiplier': 1.96},

@@ -291,6 +291,7 @@ class HardeningRegressionTests(unittest.TestCase):
 
     def test_model_api_provenance_has_request_and_response_hashes_not_key(self):
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
 
         class FakeResponse:
@@ -322,9 +323,10 @@ class HardeningRegressionTests(unittest.TestCase):
     def test_model_cli_reuses_single_document_snapshot(self):
         from types import SimpleNamespace
         from unittest.mock import patch
+
         from sra.cli import main
 
-        source, report, review = self.review_fixture()
+        source, _report, review = self.review_fixture()
         # audit_text() returns the actual Report; create another so the code
         # under test gets a real source-bound manifest and graph.
         audit_report = self.audit_text(source)
@@ -499,8 +501,9 @@ class HardeningRegressionTests(unittest.TestCase):
 
     def test_model_http_error_body_cannot_leak_provider_secrets(self):
         import io
-        from urllib.error import HTTPError
         from unittest.mock import patch
+        from urllib.error import HTTPError
+
         from sra.model_client import request_single_model_review
         response = HTTPError(
             "https://example.test/v1/chat/completions", 401, "Unauthorized", {},
@@ -519,6 +522,7 @@ class HardeningRegressionTests(unittest.TestCase):
 
     def test_model_provenance_omits_sensitive_endpoint_path(self):
         from unittest.mock import patch
+
         from sra.model_client import request_single_model_review
 
         class Response:
@@ -580,9 +584,9 @@ class HardeningRegressionTests(unittest.TestCase):
 
 
     def test_model_provider_network_error_does_not_leak_secrets_in_traceback(self):
-        import traceback
         from unittest.mock import patch
         from urllib.error import URLError
+
         from sra.model_client import request_single_model_review
 
         with patch.dict("os.environ", {"SRA_TEST_KEY": "api-key-secret"}):

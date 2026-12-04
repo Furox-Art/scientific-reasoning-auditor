@@ -8,8 +8,13 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 from urllib.error import URLError
 
-from sra.doi import _lookup_crossref, _lookup_datacite, _title_context_overlap, verify_dois
 from sra.benchmark import _get_article
+from sra.doi import (
+    _lookup_crossref,
+    _lookup_datacite,
+    _title_context_overlap,
+    verify_dois,
+)
 from sra.writing import audit_academic_writing, writing_report_markdown
 
 

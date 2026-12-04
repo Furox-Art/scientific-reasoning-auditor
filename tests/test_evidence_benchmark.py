@@ -1,11 +1,12 @@
 """Gold-label retrieval evaluation must not fabricate semantic accuracy."""
+import contextlib
+import io
 import json
 import tempfile
 import unittest
-import contextlib
-import io
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
+
 from sra.evidence_benchmark import evaluate_scifact
 
 

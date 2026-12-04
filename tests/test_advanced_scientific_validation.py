@@ -5,15 +5,14 @@ These tests do not claim manuscript-wide semantic or mathematical proof.
 import contextlib
 import io
 import json
-import math
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from sra.scientific_validation import verify_scientific_file, verify_scientific_spec
 from sra.cli import main
+from sra.scientific_validation import verify_scientific_file, verify_scientific_spec
 
 
 def spec(*checks):

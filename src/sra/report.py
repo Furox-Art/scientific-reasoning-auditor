@@ -32,14 +32,14 @@ def to_markdown(report: AuditReport) -> str:
     lines.extend(["## Claim–evidence candidates", ""])
     if not report.claim_evidence_candidates:
         lines.append("No matching Discussion/Conclusion claim sentences were found by the current extraction rules.")
-    for item in report.claim_evidence_candidates:
-        claim_location = f"line {item.claim_line}" if item.claim_line else "line unknown"
-        if item.claim_section:
-            claim_location += f" — {_safe_md(item.claim_section)}"
-        support_location = f"line {item.support_line}" if item.support_line else "not located"
-        if item.support_section:
-            support_location += f" — {_safe_md(item.support_section)}"
-        lines.extend([f"**Claim ({claim_location}):** {_safe_md(item.claim)}", "", f"**Candidate result evidence ({support_location}):** {_safe_md(item.candidate_support or 'No lexical candidate found')}", f"- Token overlap (Jaccard): {item.lexical_overlap:.3f}", f"- Match status: {item.match_status}", f"- Interpretation: {item.interpretation}", ""])
+    for candidate in report.claim_evidence_candidates:
+        claim_location = f"line {candidate.claim_line}" if candidate.claim_line else "line unknown"
+        if candidate.claim_section:
+            claim_location += f" — {_safe_md(candidate.claim_section)}"
+        support_location = f"line {candidate.support_line}" if candidate.support_line else "not located"
+        if candidate.support_section:
+            support_location += f" — {_safe_md(candidate.support_section)}"
+        lines.extend([f"**Claim ({claim_location}):** {_safe_md(candidate.claim)}", "", f"**Candidate result evidence ({support_location}):** {_safe_md(candidate.candidate_support or 'No lexical candidate found')}", f"- Token overlap (Jaccard): {candidate.lexical_overlap:.3f}", f"- Match status: {candidate.match_status}", f"- Interpretation: {candidate.interpretation}", ""])
 
     lines.extend(["## Reasoning graph", ""])
     validation = graph.get("validation", {})

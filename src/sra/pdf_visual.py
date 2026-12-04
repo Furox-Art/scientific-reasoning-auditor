@@ -37,7 +37,6 @@ def render_pdf_page(
     exe = shutil.which("pdftoppm")
     if exe is None:
         raise RuntimeError("PDF page rendering requires Poppler's pdftoppm executable.")
-    fmt = "jpeg" if color else "png"
     mime = "image/jpeg" if color else "image/png"
     with tempfile.TemporaryDirectory(prefix="sra-pdf-page-") as directory:
         stem = Path(directory) / "page"
@@ -52,8 +51,7 @@ def render_pdf_page(
         command.extend([str(pdf_path), str(stem)])
         try:
             result = subprocess.run(
-                command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                timeout=45, check=False,
+                command, capture_output=True, timeout=45, check=False,
             )
         except subprocess.TimeoutExpired as exc:
             raise RuntimeError("PDF page rendering exceeded the 45-second limit.") from exc
@@ -85,7 +83,7 @@ def ocr_pdf_page(pdf_path: str | Path, page_number: int, *, languages: str) -> s
         try:
             result = subprocess.run(
                 [exe, str(picture), "stdout", "-l", languages, "--psm", "3"],
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=65, check=False,
+                capture_output=True, timeout=65, check=False,
             )
         except subprocess.TimeoutExpired as exc:
             raise RuntimeError("PDF OCR exceeded the 65-second per-page limit.") from exc

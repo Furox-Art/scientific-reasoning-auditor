@@ -1,13 +1,13 @@
 """Contracts for requested inspection areas 1–6; no manuscript mutation."""
-import hashlib
-import json
-import unittest
 import contextlib
+import hashlib
 import io
-import tempfile
+import json
 import subprocess
-from types import SimpleNamespace
+import tempfile
+import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from sra.document import parse_document_text
@@ -120,7 +120,12 @@ class ExpansionTests(unittest.TestCase):
         self.assertEqual(self.check({'id':'svg','kind':'figure_svg','svg':'<svg>'})['status'],'FAILED')
 
     def test_exact_symbolic_core_worker_and_budget_paths(self):
-        from sra.symbolic import prepare_symbolic,compute_symbolic,worker,verify_symbolic
+        from sra.symbolic import (
+            compute_symbolic,
+            prepare_symbolic,
+            verify_symbolic,
+            worker,
+        )
         for item,status in ((symbolic('sin(x)**2+cos(x)**2','1'),'VERIFIED'),
                             (symbolic('-x + +x','0'),'VERIFIED'),
                             (symbolic('x**-1*x','1',assumptions='nonzero'),'VERIFIED'),
@@ -180,8 +185,8 @@ class ExpansionTests(unittest.TestCase):
         for text in ('a'*200001,'Assume x.\n'*501):
             with self.assertRaises(ValueError):
                 prepare_inspection(doc(text))
-        from sra.extended_inspection import prepare_extra
         from sra.document import SourceIdentityError
+        from sra.extended_inspection import prepare_extra
         with self.assertRaises(SourceIdentityError):
             prepare_extra({'id':'c','kind':'citation_context','claim':'Absent','sources':[]},doc('Other text.'))
         from sra.review import review_document

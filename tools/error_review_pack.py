@@ -7,13 +7,19 @@ import argparse
 import hashlib
 import io
 import json
-from pathlib import Path
 import xml.etree.ElementTree as ET
 import zipfile
+from pathlib import Path
 
-from sra.error_benchmark import bounded_json, error_label_template, prepare_manifest, records, fingerprint
+from sra.error_benchmark import (
+    bounded_json,
+    error_label_template,
+    fingerprint,
+    prepare_manifest,
+    records,
+)
 from sra.error_evaluation import _gold, _reviewer
-from sra.error_reliability import reviewer_reliability, agreement_markdown
+from sra.error_reliability import agreement_markdown, reviewer_reliability
 from sra.json_utils import canonical_json
 from sra.toolkit_spec import _fields, digest
 
@@ -345,7 +351,8 @@ def main(argv=None):
         payload = build_pack(args.sources)
     else:
         from sra.error_benchmark_cli import _read
-        read = lambda path: _read(path, 1024*1024)
+        def read(path):
+            return _read(path, 1024*1024)
         if args.command == 'build-cohort':
             payload = build_cohort_pack(read(args.manifest))
         elif args.command == 'inspect':

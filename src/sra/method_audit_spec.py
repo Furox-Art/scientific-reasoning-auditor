@@ -58,7 +58,7 @@ def _mapping(value, fields, text):
 
 
 def prepare_method_audit(item, document):
-    from sra.toolkit_spec import _fields, _text, _NAME, digest, number
+    from sra.toolkit_spec import _NAME, _fields, _text, digest, number
     kind = item['kind']
     required = {
         'novelty_comparison': ('dimensions', 'contribution', 'comparators'),

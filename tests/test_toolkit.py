@@ -4,10 +4,10 @@ import hashlib
 import json
 import unittest
 import warnings
-from threading import Event
-from types import SimpleNamespace
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from sra.toolkit import verify_toolkit_spec
@@ -123,7 +123,7 @@ class ToolkitTests(unittest.TestCase):
                 if groups[0][0] == 10:
                     started.set()
                     other_entered.wait(0.2)
-                    warnings.warn('simulated numerical overflow',RuntimeWarning)
+                    warnings.warn('simulated numerical overflow',RuntimeWarning,stacklevel=2)
                     emitted.set()
                 else:
                     other_entered.set()

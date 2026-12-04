@@ -121,14 +121,14 @@ def evaluate_arxiv_edit_pairs(
             len(reader.fieldnames) != len(set(reader.fieldnames))):
         raise ValueError("Unrecognized arXivEdits annotated CSV schema.")
     seen = set()
-    counts = Counter()
+    counts: Counter[str] = Counter()
     intent_counts: Counter[str] = Counter()
     sample_count = 0
     paper_ids = set()
     rule_hits: Counter[str] = Counter()
     exact_candidates = 0
     target_agreements = 0
-    examples_of_nonmatches = []
+    examples_of_nonmatches: list[dict[str, Any]] = []
     positive_with_suggestion = 0
     negative_with_suggestion = 0
 

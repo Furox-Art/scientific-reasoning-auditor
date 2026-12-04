@@ -233,8 +233,9 @@ class UnifiedReviewTests(unittest.TestCase):
 
     def test_provenance_subprocess_does_not_inherit_protocol_stdin(self):
         import subprocess
-        from sra.provenance import _source_revision
         from types import SimpleNamespace
+
+        from sra.provenance import _source_revision
         with patch("sra.provenance.subprocess.run", return_value=SimpleNamespace(stdout="")) as run:
             _source_revision()
         self.assertTrue(run.call_args_list)
@@ -266,7 +267,6 @@ class UnifiedReviewTests(unittest.TestCase):
 
     def test_invalid_extended_statistics_with_missing_scipy_cannot_trigger_outbound_requests(self):
         api = self.api()
-        from sra.stats_extended import _scipy_stats
         invalid = [{"test":"paired_t"}, {"test":"one_sample_t","sample":{"mean":1,"sd":0,"n":10}},
                    {"test":"chi_square_2x2","table":[[0,0],[1,2]]},
                    {"test":"fisher_exact_2x2","table":[[1000000,2],[3,4]]},
@@ -320,6 +320,7 @@ class UnifiedReviewTests(unittest.TestCase):
     def test_visual_review_uses_prevalidated_bytes_when_original_changes_later(self):
         api = self.api()
         from test_pdf_visual_review import fake_pdf_reader
+
         from sra.paper_review import SYNTHESIS_FIELDS
         pdf = Path(self.tmp.name) / "paper.pdf"
         original = b"%PDF-synthetic-unified-vision-fixture"

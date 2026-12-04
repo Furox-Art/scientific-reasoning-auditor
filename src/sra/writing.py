@@ -9,12 +9,12 @@ import re
 from pathlib import Path
 from typing import Any
 
+from sra.discipline import CHECKLISTS, reporting_cues
 from sra.document import ParsedDocument, load_document
-from sra.writing_style import style_review
-from sra.discipline import reporting_cues, CHECKLISTS
-from sra.domain_evidence import review_domain, PROFILES
+from sra.domain_evidence import PROFILES, review_domain
 from sra.grammar_engine import check_local_languagetool
 from sra.report import _safe_md
+from sra.writing_style import style_review
 
 _WORD = re.compile(r"\b[\w]+(?:['’\-][\w]+)*\b", re.UNICODE)
 _NUMBERED_CITATION = re.compile(
@@ -190,12 +190,12 @@ def audit_academic_writing_document(
     for name in groups['references']:
         text = document.sections[name]
         start = document.section_start_lines[name]
-        for idx, line in enumerate(text.splitlines()):
-            number = _NUMBERED_REFERENCE.match(line)
-            if number:
-                n = int(number.group(1) or number.group(2))
+        for idx, raw_line in enumerate(text.splitlines()):
+            numbered_match = _NUMBERED_REFERENCE.match(raw_line)
+            if numbered_match:
+                n = int(numbered_match.group(1) or numbered_match.group(2))
                 numbered_references.setdefault(n, []).append(start + idx)
-            author = _AUTHOR_REFERENCE.match(line)
+            author = _AUTHOR_REFERENCE.match(raw_line)
             if author:
                 key = _author_key(author.group(1), author.group(2))
                 author_references.setdefault(key, []).append(start + idx)
@@ -214,8 +214,8 @@ def audit_academic_writing_document(
     for name, text in body_sections:
         start = document.section_start_lines[name]
         for match in _NUMBERED_CITATION.finditer(text):
-            for number in _citation_numbers(match.group(1)):
-                numeric_citations.setdefault(number, _line_at(start, text, match.start()))
+            for citation_number in _citation_numbers(match.group(1)):
+                numeric_citations.setdefault(citation_number, _line_at(start, text, match.start()))
         for match in _PARENTHESES.finditer(text):
             for segment in match.group(1).split(";"):
                 author = _AUTHOR_PART.match(segment)
@@ -237,14 +237,14 @@ def audit_academic_writing_document(
              "Author-year citation candidates exist, but no supported author-year reference entries were parsed.")
 
     if numbered_references:
-        for number, line in numeric_citations.items():
-            if number not in numbered_references:
+        for citation_number, line in numeric_citations.items():
+            if citation_number not in numbered_references:
                 _add(findings, "unmatched_numeric_citation",
-                     f"Numeric citation [{number}] has no matching numbered reference.", line)
-        for number, lines in numbered_references.items():
-            if number not in numeric_citations:
+                     f"Numeric citation [{citation_number}] has no matching numbered reference.", line)
+        for citation_number, lines in numbered_references.items():
+            if citation_number not in numeric_citations:
                 _add(findings, "uncited_numbered_reference",
-                     f"Numbered reference [{number}] has no recognized in-text citation.", lines[0])
+                     f"Numbered reference [{citation_number}] has no recognized in-text citation.", lines[0])
     if author_references:
         for key, line in author_citations.items():
             if key not in author_references:

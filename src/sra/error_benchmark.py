@@ -3,8 +3,8 @@ import json
 from decimal import Decimal, DecimalException
 
 from sra.document import parse_document_text
-from sra.json_utils import reject_duplicate_keys, canonical_json
-from sra.toolkit_spec import _fields, _text, _NAME, digest, prepare_toolkit_spec
+from sra.json_utils import canonical_json, reject_duplicate_keys
+from sra.toolkit_spec import _NAME, _fields, _text, digest, prepare_toolkit_spec
 
 DECISION_KINDS = frozenset(('polynomial_identity', 'derivative', 'antiderivative',
     'symbolic_identity', 'symbolic_derivative', 'symbolic_antiderivative',
@@ -115,8 +115,8 @@ def decision(kind, status):
 
 def run_error_benchmark(value):
     cohort = prepare_manifest(value)
-    from sra.toolkit import verify_prepared_toolkit, _numerical_environment
     from sra.provenance import _source_tree_sha256
+    from sra.toolkit import _numerical_environment, verify_prepared_toolkit
     results = {}
     for prepared in cohort['prepared'].values():
         for result in verify_prepared_toolkit(prepared)['checks']:

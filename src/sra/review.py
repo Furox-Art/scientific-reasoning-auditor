@@ -5,27 +5,39 @@ import copy
 import hashlib
 import json
 import tempfile
+from collections.abc import Callable
 from contextlib import ExitStack
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from sra.audit import audit_parsed_document
-from sra.capabilities import capabilities, STUDY_TYPES, REPORT_SCHEMA, EMPIRICAL_STRUCTURE
+from sra.capabilities import (
+    EMPIRICAL_STRUCTURE,
+    REPORT_SCHEMA,
+    STUDY_TYPES,
+    capabilities,
+)
+from sra.criteria import build_criteria_matrix
 from sra.document import ParsedDocument, SourceIdentityError, load_document
 from sra.doi import verify_document_dois
 from sra.domain_evidence import PROFILES, review_domain
 from sra.json_utils import reject_duplicate_keys
-from sra.paper_review import review_parsed_paper, read_visual_source, _chunks, MAX_INPUT_BYTES
+from sra.logic import verify_prepared_logic
+from sra.logic_spec import prepare_logic_spec
+from sra.paper_review import (
+    MAX_INPUT_BYTES,
+    _chunks,
+    read_visual_source,
+    review_parsed_paper,
+)
 from sra.scientific_validation import verify_scientific_spec
 from sra.stats import verify_welch_t_test
 from sra.stats_extended import verify_extended_stats
-from sra.writing import audit_academic_writing_document
-from sra.logic_spec import prepare_logic_spec
-from sra.logic import verify_prepared_logic
-from sra.toolkit_spec import prepare_toolkit_spec
 from sra.toolkit import verify_prepared_toolkit
-from sra.criteria import build_criteria_matrix
+from sra.toolkit_spec import prepare_toolkit_spec
+from sra.writing import audit_academic_writing_document
 
 MAX_SPEC_BYTES = 1024 * 1024
 
@@ -131,7 +143,7 @@ def review_document(
     text_digest = hashlib.sha256(document.text.encode("utf-8")).hexdigest()
     catalog = capabilities()
     modules: dict[str, dict] = {}
-    requested_scientific_kinds = ()
+    requested_scientific_kinds: tuple[Any, ...] = ()
 
     def entry(status: str, result=None, reason: str | None = None) -> dict:
         return {"status": status, "reason": reason, "source_sha256": document.sha256,
@@ -163,7 +175,7 @@ def review_document(
             if science:
                 requested, _ = _decode_spec(value)
                 checks = requested.get('checks', [])
-                requested_scientific_kinds = tuple(item.get('kind') for item in checks
+                requested_scientific_kinds = tuple(item['kind'] for item in checks
                     if isinstance(item, dict) and isinstance(item.get('kind'), str)) if isinstance(checks, list) else ()
             try:
                 prepared = _prepare_spec(value, science)
@@ -205,7 +217,7 @@ def review_document(
     reasoning["findings"] = included
     run("writing", lambda: audit_academic_writing_document(document, style_language=style_language))
     for discipline in config["disciplines"]:
-        run("discipline:" + discipline, lambda key=discipline: review_domain(document, key))
+        run("discipline:" + discipline, partial(review_domain, document, discipline))
     if not config["disciplines"]:
         modules["specialist"] = entry("not_requested", reason="No specialist profile selected; common checks remain available.")
     run("citations", lambda: verify_document_dois(document, online=online, timeout=6, limit=20))
@@ -223,7 +235,7 @@ def review_document(
                 model_path = Path(folder) / "source.pdf"
                 model_path.write_bytes(visual_bytes)
             run("model", lambda: review_parsed_paper(
-                document, model=model, base_url=base_url, api_key_env=api_key_env,
+                document, model=model or "", base_url=base_url, api_key_env=api_key_env,
                 timeout=timeout, chunk_chars=chunk_chars, visual_pages=visual_pages,
                 visual_path=model_path))
         if modules["model"]["status"] == "completed" and study_type in ("theoretical", "narrative-review"):

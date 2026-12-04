@@ -2,15 +2,14 @@ import hashlib
 import json
 import math
 import os
-import stat
 import re
+import stat
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 from sra.checks import build_findings
 from sra.document import parse_document_text
-from sra.json_utils import reject_duplicate_keys
 from sra.graph import (
     GRAPH_FINGERPRINT_ALGORITHM,
     build_reasoning_graph,
@@ -18,7 +17,7 @@ from sra.graph import (
     legacy_graph_fingerprint_v1_1,
     validate_reasoning_graph_object,
 )
-
+from sra.json_utils import reject_duplicate_keys
 
 ALLOWED_RELATIONS = {
     "entailed",
@@ -89,7 +88,7 @@ def _rebuild_graph_from_source(
     source_hash = graph.get("source_sha256") if isinstance(graph, dict) else None
     document = parse_document_text(
         source_text,
-        sha256=source_hash,
+        sha256=source_hash if isinstance(source_hash, str) else "",
         source=str(audit_report.get("source") or "provided-manuscript"),
     )
     _, candidates, reasoning_map = build_findings(document)
@@ -487,7 +486,7 @@ def validate_semantic_review(
             relation = "unclear"
         elif isinstance(relation_labels, list) and relation not in relation_labels:
             errors.append(f"Assessment {index} relation is not declared in relation_labels.")
-        confidence = item.get("confidence")
+        confidence: Any = item.get("confidence")
         try:
             confidence_number = float(confidence) if not isinstance(confidence, bool) else float("nan")
         except (TypeError, ValueError, OverflowError):

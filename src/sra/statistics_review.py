@@ -18,9 +18,9 @@ from __future__ import annotations
 
 import re
 
+from sra import multilingual as _multi
 from sra.document import without_fenced_code
 from sra.models import Finding
-from sra import multilingual as _multi
 
 #: A reported p-value: ``p = 0.03``, ``p < .001``, ``p ≤ 0.05``, ``P-value 0.04``.
 P_VALUE = re.compile(

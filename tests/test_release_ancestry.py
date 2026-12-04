@@ -1,8 +1,5 @@
 """Release tag origin guard: real Git DAG positive/negative controls."""
-import os
-import shlex
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -65,7 +62,7 @@ class ReleaseLineageTests(unittest.TestCase):
                     script = GUARD.replace('"$GITHUB_SHA"', "'" + sha + "'")
                     completed = subprocess.run(
                         ["bash", "-e", "-c", script],
-                        cwd=work, capture_output=True, text=True,
+                        cwd=work, capture_output=True, text=True, check=False,
                     )
                     self.assertEqual(completed.returncode == 0, accepted, completed.stderr)
 

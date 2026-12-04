@@ -5,9 +5,7 @@ The Docker daemon, image and host configuration remain trusted prerequisites.
 """
 import argparse
 import hashlib
-import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
@@ -16,10 +14,11 @@ import threading
 import time
 import uuid
 from fractions import Fraction
+from pathlib import Path
 
 from sra.error_benchmark import bounded_json, fingerprint
 from sra.json_utils import canonical_json
-from sra.toolkit_spec import _fields, _NAME, number
+from sra.toolkit_spec import _NAME, _fields, number
 
 LIMIT = 65536
 MAX_INPUT = 16*1024*1024

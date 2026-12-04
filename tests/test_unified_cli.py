@@ -1,11 +1,11 @@
 """CLI execution semantics and input/output protection."""
 import contextlib
-from datetime import datetime, timezone
 import io
 import json
 import os
 import tempfile
 import unittest
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -45,7 +45,7 @@ class UnifiedCLITests(unittest.TestCase):
 
     @patch("sra.provenance.datetime")
     def test_presentation_changes_markdown_but_not_json_or_manuscript(self, clock):
-        clock.now.return_value = datetime(2026, 11, 17, tzinfo=timezone.utc)
+        clock.now.return_value = datetime(2026, 11, 17, tzinfo=UTC)
         original = self.paper.read_bytes()
         for style in ('natural', 'technical'):
             self.call('review', self.paper, '--report-style', style, '--out', self.root / style)

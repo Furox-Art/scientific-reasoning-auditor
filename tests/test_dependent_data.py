@@ -1,17 +1,16 @@
 """Synthetic numerical cross-checks, not empirical scientific validation."""
 import copy
 import itertools
-import unittest
 import tempfile
-from pathlib import Path
+import unittest
 from fractions import Fraction
+from pathlib import Path
 from unittest.mock import patch
 
-from sra.toolkit import verify_toolkit_spec
-from sra.toolkit_spec import prepare_toolkit_spec
-from sra.toolkit_spec import digest
-from sra.document import load_document, SourceIdentityError
+from sra.document import SourceIdentityError, load_document
 from sra.review import review_manuscript
+from sra.toolkit import verify_toolkit_spec
+from sra.toolkit_spec import digest, prepare_toolkit_spec
 
 
 def clustered():
@@ -41,9 +40,9 @@ def run(item):
 class DependentDataTests(unittest.TestCase):
     def test_cluster_cr1_matches_independent_statsmodels_and_original_units(self):
         import numpy as np
+        from scipy.stats import t
         from statsmodels.regression.linear_model import OLS
         from statsmodels.stats.sandwich_covariance import cov_cluster
-        from scipy.stats import t
         item=clustered();row=run(item);details=row['details']
         self.assertEqual(row['status'],'CALCULATED')
         x=np.column_stack([np.ones(12),np.array(item['x'])])
@@ -92,7 +91,7 @@ class DependentDataTests(unittest.TestCase):
     def test_cancelled_cluster_scores_do_not_create_roundoff_significance(self):
         for slope,offset in itertools.product((2,1000,1e6),(3,1e8)):
             item=clustered();item['x']=[[x] for x in [0,1,2]*4]
-            item['y']=[offset+slope*x+r for x,r in zip([0,1,2]*4,[1,-2,1]*4)]
+            item['y']=[offset+slope*x+r for x,r in zip([0,1,2]*4,[1,-2,1]*4, strict=False)]
             row=run(item)
             self.assertEqual(row['status'],'UNDETERMINED')
             self.assertIsNone(row['details']['covariance'])
@@ -161,9 +160,10 @@ class DependentDataTests(unittest.TestCase):
         self.assertIn('confidence_interval_resolution_lost:intercept',row['details']['unassessed_checks'])
 
     def test_numeric_failures_preserve_only_usable_results(self):
+        import warnings
+
         import numpy as np
         import scipy.linalg
-        import warnings
         with patch('scipy.stats.t.sf',return_value=0):
             row=run(clustered())
         self.assertEqual(row['status'],'UNDETERMINED')
@@ -185,7 +185,7 @@ class DependentDataTests(unittest.TestCase):
             row=run(correlated())
         self.assertIn('nonpositive_pooling_information',row['details']['unassessed_checks'])
         def warning_tail(*args):
-            warnings.warn('simulated numerical warning',RuntimeWarning)
+            warnings.warn('simulated numerical warning',RuntimeWarning,stacklevel=2)
             return .5
         with patch('scipy.stats.chi2.sf',side_effect=warning_tail):
             row=run(correlated())
@@ -294,8 +294,8 @@ class DependentDataTests(unittest.TestCase):
         self.assertEqual(run(item)['status'],'UNDETERMINED')
 
     def test_exhaustive_small_binary_tables_preserve_strict_threshold(self):
-        from sra.dependent_spec import prepare_dependent
         from sra.dependent_checks import missing_binary_sensitivity
+        from sra.dependent_spec import prepare_dependent
         for ot,oc,mt,mc in itertools.product((1,2),(1,2),range(3),range(3)):
             for et,ec,threshold in itertools.product(range(ot+1),range(oc+1),('-.5','0','.5')):
                 item=dict(id='s',kind='missing_binary_sensitivity',treatment=dict(events=et,observed=ot,missing=mt),

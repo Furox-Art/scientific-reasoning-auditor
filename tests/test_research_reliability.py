@@ -1,6 +1,6 @@
 """Numerical method oracles and partial-manifest regressions."""
-import math
 import json
+import math
 import os
 import subprocess
 import sys
@@ -35,7 +35,7 @@ class ResearchReliabilityTests(unittest.TestCase):
                 row=report({**POWER,'ratio':ratio})['checks'][0]
                 self.assertEqual(row['status'],'CALCULATED')
                 self.assertEqual(row['details']['n_group2'],n2)
-                from scipy.stats import nct,t
+                from scipy.stats import nct, t
                 df=100+n2-2
                 critical=t.isf(.025,df)
                 delta=.5/math.sqrt(1/100+1/n2)
@@ -87,10 +87,10 @@ class ResearchReliabilityTests(unittest.TestCase):
         self.assertGreater(reference.scale_hksj_re,1)
         item={**META,'ci_method':'modified_hksj','tau_method':'dersimonian_laird',
               'studies':[{'id':f's{i}','effect':str(e),'variance':str(v)}
-                         for i,(e,v) in enumerate(zip(effects,variances))]}
+                         for i,(e,v) in enumerate(zip(effects,variances, strict=False))]}
         row=report(item)['checks'][0]
         self.assertEqual(row['status'],'CALCULATED')
-        for actual,expected in zip(row['details']['confidence_interval'],reference.conf_int(use_t=True)[3]):
+        for actual,expected in zip(row['details']['confidence_interval'],reference.conf_int(use_t=True)[3], strict=False):
             self.assertAlmostEqual(actual,expected,places=10)
         self.assertAlmostEqual(row['details']['interval_standard_error'],math.sqrt(reference.var_hksj_re),places=12)
 

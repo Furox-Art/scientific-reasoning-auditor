@@ -2,7 +2,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+
 from sra.audit import audit_file
+
 
 class MetaResearchControls(unittest.TestCase):
     def run_audit(self, methods, conclusion):

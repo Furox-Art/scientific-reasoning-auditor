@@ -1,8 +1,8 @@
 import hashlib
 import re
 import tempfile
-from io import BytesIO
 from dataclasses import dataclass, field
+from io import BytesIO
 from pathlib import Path
 
 MAX_DOCUMENT_BYTES = 32 * 1024 * 1024
@@ -137,7 +137,7 @@ def _split_sections(text: str, allow_plain: bool = False) -> tuple[dict[str, str
     start_lines: dict[str, int] = {}
     occurrences: dict[str, int] = {}
 
-    for index, (raw_name, content_start, heading_start) in enumerate(matches):
+    for index, (raw_name, content_start, _heading_start) in enumerate(matches):
         occurrences[raw_name] = occurrences.get(raw_name, 0) + 1
         occurrence = occurrences[raw_name]
         name = raw_name if occurrence == 1 else f"{raw_name} ({occurrence})"

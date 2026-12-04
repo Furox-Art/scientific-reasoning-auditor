@@ -2,11 +2,10 @@
 import copy
 import importlib.util
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
-import xml.etree.ElementTree as ET
 
 SPEC = importlib.util.spec_from_file_location("multifield_audit", Path(__file__).resolve().parents[1] / "tools/audit_multifield_papers.py")
 audit = importlib.util.module_from_spec(SPEC)

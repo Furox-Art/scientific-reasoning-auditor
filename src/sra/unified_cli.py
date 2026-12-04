@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from sra.capabilities import capabilities, STUDY_TYPES
+from sra.capabilities import STUDY_TYPES, capabilities
 from sra.domain_evidence import PROFILES
 from sra.outputs import reject_existing_outputs, write_new
 from sra.review import load_spec_file, review_manuscript
@@ -61,7 +61,7 @@ def execute_review_command(args, parser, protect, same_document, review=review_m
         )
         serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
         markdown = review_markdown(result, style=args.report_style)
-        for target, content in zip(targets, (serialized, markdown)):
+        for target, content in zip(targets, (serialized, markdown), strict=False):
             write_new(parser, target, content)
     except (OSError, ValueError, RuntimeError, TypeError, RecursionError) as exc:
         parser.error(f"Unified review could not complete ({type(exc).__name__}); check inputs and configuration.")

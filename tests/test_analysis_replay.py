@@ -2,15 +2,21 @@
 import copy
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
-from tools.replay_analysis import LIMIT, _capture, _trial, main, prepare, replay_analysis
+from tools.replay_analysis import (
+    LIMIT,
+    _capture,
+    main,
+    prepare,
+    replay_analysis,
+)
 
 IMAGE = 'sha256:'+'a'*64
 CID = b'b'*64

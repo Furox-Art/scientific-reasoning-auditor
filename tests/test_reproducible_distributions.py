@@ -1,10 +1,10 @@
 """Regression tests for build artifact reproducibility and safe normalization."""
 import io
-import os
 import tarfile
 import tempfile
 import unittest
 from pathlib import Path
+
 from tools.normalize_sdist import normalize_sdist_file
 from tools.verify_reproducible_distributions import verify_identical_distributions
 

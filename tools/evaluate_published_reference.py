@@ -4,20 +4,20 @@ Source strings were supplied by statcheck, not extracted by SRA. No whole-paper
 accuracy, new human reviews, authenticated labels or held-out validity is claimed.
 """
 import argparse
-from collections import Counter
 import hashlib
 import io
 import json
-from pathlib import Path
 import re
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+from collections import Counter
+from pathlib import Path
 
 import sra
 from sra.error_benchmark import decision, fingerprint
 from sra.error_evaluation import _summary
-from sra.toolkit import verify_toolkit_spec, _numerical_environment
+from sra.toolkit import _numerical_environment, verify_toolkit_spec
 from sra.toolkit_spec import prepare_toolkit_spec
 
 WORKBOOK_NAME = '150702ComparePvaluesPLOSStatcheckOrderedCleaned.xlsx'
@@ -226,7 +226,7 @@ def verify_engine(path):
         raise ValueError('This comparison requires the unchanged released SRA 0.9.0.')
     package = Path(sra.__file__).resolve().parent
     with _archive(raw) as z:
-        names = {n for n in z.namelist() if n.startswith('sra/') and (n.endswith('.py') or n.endswith('/py.typed'))}
+        names = {n for n in z.namelist() if n.startswith('sra/') and (n.endswith(('.py', '/py.typed')))}
         local = {'sra/'+p.relative_to(package).as_posix(): p for p in package.rglob('*')
                  if p.is_file() and (p.suffix=='.py' or p.name=='py.typed')}
         if set(local) != names or any(p.read_bytes() != z.read(name) for name,p in local.items()):
@@ -303,7 +303,7 @@ def write_reports(prefix, report, text):
     payloads = [json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2), text]
     if len(payloads[0].encode()) > 4*1024*1024:
         raise ValueError('Complete report exceeds 4 MiB; no truncated report written.')
-    for path, payload in zip(paths,payloads):
+    for path, payload in zip(paths,payloads, strict=False):
         path.parent.mkdir(parents=True,exist_ok=True)
         with path.open('x',encoding='utf-8',newline='\n') as stream:
             stream.write(payload)

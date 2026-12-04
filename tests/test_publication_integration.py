@@ -1,10 +1,9 @@
 """Crossref updates are directional and remain opt-in registry observations."""
-import contextlib
 import io
 import json
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from sra.doi import _lookup_crossref

@@ -7,12 +7,18 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
 
+from sra.benchmark import run_pmc_benchmark
+from sra.discipline import CHECKLISTS
+from sra.doi import (
+    _lookup_crossref,
+    _lookup_datacite,
+    _title_context_overlap,
+    normalize_doi,
+    verify_dois,
+)
 from sra.stats import verify_stats_file
 from sra.stats_extended import verify_extended_stats
 from sra.writing import audit_academic_writing, writing_report_markdown
-from sra.doi import normalize_doi, verify_dois, _lookup_crossref, _lookup_datacite, _title_context_overlap
-from sra.benchmark import run_pmc_benchmark, _get_article
-from sra.discipline import CHECKLISTS
 
 
 def temporary_file(text, suffix=".md"):
@@ -44,11 +50,12 @@ class NewStatisticalTests(unittest.TestCase):
         self.assertGreater(result["calculated"]["confidence_interval_95"][1], 2)
 
     def test_paired_matches_scipy_reference(self):
-        from scipy import stats
         import statistics
+
+        from scipy import stats
         before = [13, 15, 11, 17, 14, 18]
         after = [12, 12, 10, 13, 12, 15]
-        diffs = [a-b for a, b in zip(after, before)]
+        diffs = [a-b for a, b in zip(after, before, strict=False)]
         spec = {"test": "paired_t", "differences": {
             "mean": statistics.mean(diffs),
             "sd": statistics.stdev(diffs), "n": len(diffs)}}
@@ -144,6 +151,7 @@ class NewStatisticalTests(unittest.TestCase):
     def test_randomized_t_and_contingency_properties_against_scipy(self):
         import random
         import statistics
+
         from scipy import stats
         rng = random.Random(20261105)
         for trial in range(50):
@@ -319,7 +327,7 @@ class AcademicStyleAndDisciplineTests(unittest.TestCase):
         self.assertEqual(report["style_suggestions"], [])
 
     def test_guide_types_are_separate_advisory_profiles(self):
-        for design, settings in CHECKLISTS.items():
+        for design, _settings in CHECKLISTS.items():
             with self.subTest(design=design):
                 tmp, path = temporary_file("# Methods\nThe method was stated.\n")
                 with tmp:

@@ -2,10 +2,9 @@
 import hashlib
 import json
 import math
+import unittest
 from pathlib import Path
 from types import SimpleNamespace
-import unittest
-from unittest.mock import patch
 
 from sra.document import parse_document_text
 from sra.inspection import prepare_inspection
@@ -141,6 +140,6 @@ class StatisticalContextTests(unittest.TestCase):
         cases=json.loads(path.read_text())['cases']
         result=verify_toolkit_spec({'schema_version':'1.0','checks':[row['check'] for row in cases]})
         self.assertEqual(len(result['checks']),32)
-        for expected,actual in zip(cases,result['checks']):
+        for expected,actual in zip(cases,result['checks'], strict=False):
             self.assertEqual(actual['id'],expected['check']['id'])
             self.assertEqual(actual['status'],expected['expected_status'],actual)

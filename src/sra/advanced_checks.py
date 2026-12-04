@@ -6,8 +6,9 @@ import math
 def multilevel_meta_analysis(item, stats):
     import numpy as np
     from scipy.linalg import cho_factor, cho_solve, solve_triangular
-    from scipy.optimize import minimize_scalar, brentq
-    from sra.dependent_checks import _guarded, _unknown, _collapsed
+    from scipy.optimize import brentq, minimize_scalar
+
+    from sra.dependent_checks import _collapsed, _guarded, _unknown
 
     def calculate():
         if _collapsed([s['effect'] for s in item['studies']]):
@@ -102,7 +103,7 @@ def multilevel_meta_analysis(item, stats):
                     reml_score_resolution=best['score_resolution'],
                     covariance_condition_number=best['covariance_condition'],
                     study_order=[s['id'] for s in item['studies']],group_count=len(groups),
-                    group_effects=[dict(group=g,conditional_blup=float(value)) for g,value in zip(groups,best['blup'])],
+                    group_effects=[dict(group=g,conditional_blup=float(value)) for g,value in zip(groups,best['blup'], strict=False)],
                     variance_component_uncertainty_propagated=False,global_optimum_certified=False,
                     assumptions_verified=False,unassessed_checks=unknown)
     return _guarded(calculate)
@@ -120,11 +121,18 @@ def _wild_projection(fit, values, np):
 
 def wild_cluster_bootstrap(item, stats):
     import numpy as np
-    from sra.dependent_checks import _guarded, _unknown, _collapsed, _linear_fit, _cluster_score
+
+    from sra.dependent_checks import (
+        _cluster_score,
+        _collapsed,
+        _guarded,
+        _linear_fit,
+        _unknown,
+    )
     from sra.error_benchmark import fingerprint
 
     def calculate():
-        if any(_collapsed(s) for s in list(zip(*item['x']))+[item['y']]):
+        if any(_collapsed(s) for s in list(zip(*item['x'], strict=False))+[item['y']]):
             return _unknown('input_values_collapse_in_float64')
         x=np.asarray(item['x'],dtype=float);raw=np.asarray(item['y'],dtype=float)
         y=raw-float(np.mean(raw))
@@ -167,7 +175,7 @@ def wild_cluster_bootstrap(item, stats):
         distribution=[]
         for signs in itertools.product((-1.,1.),repeat=g):
             weights=np.zeros(n)
-            for mask,sign in zip(masks,signs):weights[mask]=sign
+            for mask,sign in zip(masks,signs, strict=False):weights[mask]=sign
             current,change=_wild_projection(fit,restricted_residual*weights,np)
             distribution.append(statistic(current,float(change[j])))
         undefined=sum(t is None for t in distribution)

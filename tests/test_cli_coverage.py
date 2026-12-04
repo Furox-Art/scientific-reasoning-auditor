@@ -11,7 +11,6 @@ from unittest.mock import patch
 
 from sra import cli, stats
 
-
 TEXT = (
     "# Methods\nThis observational cohort included patients.\n"
     "# Results\nThe intervention increased recovery by five units.\n"

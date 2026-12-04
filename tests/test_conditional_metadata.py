@@ -1,9 +1,14 @@
 """Optional dependency markers must stay scoped to the selected extra."""
-import unittest
 import tempfile
+import unittest
 from pathlib import Path
+
 from packaging.requirements import Requirement
-from tools.verify_distributions import _expected_metadata_fields, _expected_sdist_sidecar_contents
+
+from tools.verify_distributions import (
+    _expected_metadata_fields,
+    _expected_sdist_sidecar_contents,
+)
 
 
 class ConditionalMetadataTests(unittest.TestCase):

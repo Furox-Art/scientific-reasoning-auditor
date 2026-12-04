@@ -4,7 +4,7 @@ import re
 from bisect import bisect_right
 
 from sra.document import without_fenced_code
-from sra.toolkit_spec import digest,number
+from sra.toolkit_spec import digest, number
 
 _NUM=r'[+−-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+−-]?\d+)?'
 _LABEL=r'(?:chi2|[χΧX](?:²|\^\(2\)|\^2|2)|[tFz])'
@@ -132,8 +132,9 @@ def prepare_inspection(document):
 
 
 def inspection_markdown(report):
-    from sra.report import _safe_md
     import json
+
+    from sra.report import _safe_md
     lines=['# Inspection input preparation','','These candidates require confirmation; no inferred checks were executed.',
            f"Source SHA-256: {report['source_sha256']}",f"Extracted text SHA-256: {report['extracted_text_sha256']}",
            f"Proposed bounded specification batches: {len(report['proposed_toolkit_specs'])}",'']

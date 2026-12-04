@@ -15,9 +15,16 @@ from unittest.mock import patch
 
 from sra.document import load_document
 from sra.model_client import request_single_model_review
-from sra.paper_review import SYNTHESIS_FIELDS, _validated_visual, paper_review_markdown, review_paper
+from sra.paper_review import (
+    SYNTHESIS_FIELDS,
+    _validated_visual,
+    paper_review_markdown,
+    review_paper,
+)
 from sra.pdf_visual import (
-    ocr_pdf_page, pdf_page_image_url, render_pdf_page,
+    ocr_pdf_page,
+    pdf_page_image_url,
+    render_pdf_page,
     validate_ocr_settings,
 )
 

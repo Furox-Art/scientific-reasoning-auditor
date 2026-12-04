@@ -1,13 +1,13 @@
 """Offline distribution-table controls; never a whole-paper accuracy score."""
 import argparse
-from collections import Counter
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 import sra
 from sra.error_benchmark import fingerprint
-from sra.toolkit import verify_toolkit_spec, _numerical_environment
+from sra.toolkit import _numerical_environment, verify_toolkit_spec
 
 FOLDER=Path(__file__).resolve().parents[1]/'benchmarks/pilots/statistical-context-20261116'
 CASES=FOLDER/'cases.json'
@@ -38,7 +38,7 @@ def compare():
         raise ValueError('Engine result identities differ; no dropped/truncated case report.')
     rows=[dict(origin=expected['origin'],expected_status=expected['expected_status'],
                expectation_met=actual['status']==expected['expected_status'],result=actual)
-          for expected,actual in zip(cases,result['checks'])]
+          for expected,actual in zip(cases,result['checks'], strict=False)]
     package=Path(sra.__file__).resolve().parent
     sources={'sra/'+p.relative_to(package).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
              for p in sorted(package.rglob('*')) if p.is_file() and (p.suffix=='.py' or p.name=='py.typed')}
@@ -91,7 +91,7 @@ def write_reports(prefix,report):
     if any(p.exists() or p.is_symlink() for p in paths):
         raise FileExistsError('Choose a fresh output prefix; existing reports are preserved.')
     payloads=[json.dumps(report,indent=2,ensure_ascii=False,allow_nan=False),markdown(report)]
-    for path,payload in zip(paths,payloads):
+    for path,payload in zip(paths,payloads, strict=False):
         path.parent.mkdir(parents=True,exist_ok=True)
         with path.open('x',encoding='utf-8',newline='\n') as stream:stream.write(payload)
 

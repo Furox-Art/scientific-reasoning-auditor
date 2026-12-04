@@ -1,12 +1,12 @@
 """Scoped record audits must not become whole-paper adequacy verdicts."""
 import copy
-from decimal import Overflow, Underflow, Inexact, ROUND_DOWN, localcontext
 import json
 import math
 import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import ROUND_DOWN, Inexact, Overflow, Underflow, localcontext
 from pathlib import Path
 from unittest.mock import patch
 
@@ -230,7 +230,7 @@ class MethodAuditTests(unittest.TestCase):
     def test_cli_writes_separate_results(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / 'audit'
-            result = subprocess.run([sys.executable,'-m','sra.cli','verify-toolkit',str(ROOT/'examples/method-audits.json'),'--out',str(out)], capture_output=True,text=True)
+            result = subprocess.run([sys.executable,'-m','sra.cli','verify-toolkit',str(ROOT/'examples/method-audits.json'),'--out',str(out)], capture_output=True,text=True,check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             report = json.loads(out.with_suffix('.json').read_text())
             self.assertEqual(len(report['checks']), 4)

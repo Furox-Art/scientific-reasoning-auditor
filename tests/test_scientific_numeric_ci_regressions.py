@@ -117,6 +117,7 @@ class ScientificNumericCIRegressions(unittest.TestCase):
         import json
         import tempfile
         from pathlib import Path
+
         from sra.scientific_validation import verify_scientific_file
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "check.json"

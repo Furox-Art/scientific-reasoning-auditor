@@ -16,7 +16,6 @@ import re
 import stat
 import struct
 import subprocess
-import sys
 import tarfile
 import tempfile
 import tomllib
@@ -24,11 +23,11 @@ import venv
 import zipfile
 import zlib
 from pathlib import Path, PurePosixPath
+
 from packaging.markers import Marker
 from packaging.requirements import Requirement
 
 from sra.provenance import _source_tree_sha256
-
 
 MAX_ARCHIVE_METADATA_BYTES = 4 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
@@ -225,7 +224,7 @@ def _expected_sdist_sidecar_contents(root: Path, files: set[str], name: str, pro
     return {
         "setup.cfg": b"[egg_info]\ntag_build = \ntag_date = 0\n\n",
         f"{egg}/SOURCES.txt": ("\n".join(sorted(
-            files - {"setup.cfg", "PKG-INFO"}, key=lambda path: os.path.split(path)
+            files - {"setup.cfg", "PKG-INFO"}, key=os.path.split
         ))).encode(),
         f"{egg}/dependency_links.txt": b"\n",
         f"{egg}/entry_points.txt": entry_points.encode(),

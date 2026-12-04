@@ -1,7 +1,6 @@
 """Generated metadata may use RFC CRLF; source inventory remains byte-exact."""
-import json
-import unittest
 import tomllib
+import unittest
 from pathlib import Path
 
 from tools.verify_distributions import _expected_metadata_fields, _verify_metadata

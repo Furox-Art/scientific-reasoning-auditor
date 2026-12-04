@@ -10,7 +10,7 @@ FUNCTIONS = ('sin','cos','exp','log','sqrt')
 
 
 def prepare_symbolic(item):
-    from sra.toolkit_spec import _fields, _NAME, _text, number
+    from sra.toolkit_spec import _NAME, _fields, _text, number
     required=('id','kind','variables','left','right')+(() if item['kind']=='symbolic_identity' else ('variable',))
     _fields(item,required)
     variables=item['variables']
@@ -122,11 +122,11 @@ def compute_symbolic(item):
         return 'VERIFIED',details
     ordered=list(symbols)
     for values in itertools.product((-2,-1,0,1,2),repeat=len(ordered)):
-        if any((item['variables'][k]=='positive' and v<=0) or (item['variables'][k]=='nonnegative' and v<0) or (item['variables'][k]=='nonzero' and v==0) for k,v in zip(ordered,values)):
+        if any((item['variables'][k]=='positive' and v<=0) or (item['variables'][k]=='nonnegative' and v<0) or (item['variables'][k]=='nonzero' and v==0) for k,v in zip(ordered,values, strict=False)):
             continue
-        value=residual.subs({symbols[k]:v for k,v in zip(ordered,values)})
+        value=residual.subs({symbols[k]:v for k,v in zip(ordered,values, strict=False)})
         if value.is_finite is True and value.is_zero is False:
-            details['counterexample']={k:v for k,v in zip(ordered,values)}
+            details['counterexample']={k:v for k,v in zip(ordered,values, strict=False)}
             return 'REFUTED',details
     return 'UNDETERMINED',details
 

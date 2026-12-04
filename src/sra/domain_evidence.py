@@ -244,7 +244,7 @@ def review_domain(document: ParsedDocument, discipline: str) -> dict[str, Any]:
     for rule in profile["rules"]:
         paragraphs = list(_paragraphs(document, rule.sections))
         signal_hits = {name: 0 for name, _ in rule.signals}
-        candidates = []
+        candidates: list[dict[str, Any]] = []
         for paragraph in paragraphs:
             matches = {}
             for name, expression in rule.signals:

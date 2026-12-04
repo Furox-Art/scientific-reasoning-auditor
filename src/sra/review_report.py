@@ -2,13 +2,13 @@
 import json
 import re
 
-from sra.paper_review import paper_review_markdown
-from sra.models import AuditReport, ClaimEvidenceCandidate, Finding
-from sra.report import _safe_md, to_markdown
-from sra.writing import writing_report_markdown
-from sra.logic_report import logic_markdown
-from sra.toolkit_report import toolkit_markdown
 from sra.criteria import criteria_markdown
+from sra.logic_report import logic_markdown
+from sra.models import AuditReport, ClaimEvidenceCandidate, Finding
+from sra.paper_review import paper_review_markdown
+from sra.report import _safe_md, to_markdown
+from sra.toolkit_report import toolkit_markdown
+from sra.writing import writing_report_markdown
 
 
 def review_markdown(report: dict, *, style: str = "natural") -> str:
@@ -125,7 +125,7 @@ def _natural_markdown(report: dict) -> str:
         "not_requested": "Not requested",
         "not_applicable": "Excluded by the declared study type",
     }
-    groups = {}
+    groups: dict[str, list[str]] = {}
     for name, module in report["modules"].items():
         groups.setdefault(module["status"], []).append(name)
     for status, names in groups.items():

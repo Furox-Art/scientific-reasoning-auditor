@@ -1,6 +1,5 @@
 """New scientific methods remain conditional, bounded and read-only."""
 import copy
-import hashlib
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -121,7 +120,7 @@ class ResearchMethodTests(unittest.TestCase):
         for item in invalid:
             with self.subTest(item=item),self.assertRaises(ValueError):
                 prepare_toolkit_spec(spec(item))
-        from sra.document import parse_document_text,SourceIdentityError
+        from sra.document import SourceIdentityError, parse_document_text
         document=parse_document_text('Some other text.',source='paper.md',sha256='0'*64)
         from sra.research_spec import prepare_research
         with self.assertRaises(SourceIdentityError):
@@ -203,6 +202,7 @@ class ResearchMethodTests(unittest.TestCase):
 
     def test_numerical_environment_can_record_missing_optional_packages(self):
         import importlib.metadata
+
         from sra.toolkit import _numerical_environment
         with patch('sra.toolkit.importlib.metadata.version',side_effect=importlib.metadata.PackageNotFoundError('optional')):
             environment=_numerical_environment()
@@ -218,8 +218,9 @@ class ResearchMethodTests(unittest.TestCase):
         digest=result['details']['metadata_sha256']
         self.assertEqual(digest,summarize_publication(item['doi'],message)['metadata_sha256'])
         self.assertNotEqual(digest,self.check({**item,'message':{**message,'score':'1.25'}})['details']['metadata_sha256'])
-        from sra.publication import _canonical_snapshot
         from decimal import Decimal
+
+        from sra.publication import _canonical_snapshot
         for value in ({1:'value'},Decimal('NaN')):
             with self.assertRaises(ValueError):
                 _canonical_snapshot(value)
