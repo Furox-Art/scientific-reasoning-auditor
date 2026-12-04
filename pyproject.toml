@@ -55,3 +55,56 @@ where = ["src"]
 # The actual statement count is determined by the current source tree.
 # Branch coverage is not claimed or enforced by this configuration.
 fail_under = 100
+
+[tool.ruff]
+target-version = "py311"
+# `src` layout: ruff resolves `sra` and `tools` as first-party for import sorting.
+src = [".", "src"]
+
+[tool.ruff.lint]
+select = [
+  "E4",   # import statement formatting
+  "E7",   # statement-level correctness and readability
+  "E9",   # syntax and runtime errors
+  "F",    # pyflakes: undefined names, unused imports/variables, redefinitions
+  "B",    # flake8-bugbear: real defect patterns
+  "UP",   # pyupgrade: deprecated stdlib spellings
+  "I",    # isort: deterministic import order
+  "PIE",  # flake8-pie: redundant startswith/endswith chains
+  "PLW",  # pylint warnings: explicit subprocess check, loop-name rebinding
+  "ISC",  # flake8-implicit-str-concat: accidental concatenation in literals
+  "RUF",  # ruff-specific: unused noqa, ambiguous unicode, unused unpacked names
+]
+ignore = [
+  # Compact one-line statements (`if x: y`, `a = 1; b = 2`) are the established
+  # style of this tree; reformatting them is a repo-wide cosmetic change.
+  "E701",
+  "E702",
+  # Every flagged closure is created and consumed inside the same loop
+  # iteration, so late binding of the loop variable cannot occur.
+  "B023",
+  # The package deliberately emits typographic and mathematical Unicode
+  # (en/em dashes, middle dots, comparison signs) in user-facing report text.
+  "RUF001",
+  "RUF002",
+  "RUF003",
+  # List/tuple concatenation with `+` is used for readability in literals whose
+  # operands are plain builtins; `[*a, *b]` would not change behaviour.
+  "RUF005",
+]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/sra"]
+mypy_path = "src"
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+# Optional extras that ship neither a py.typed marker nor published stubs, so
+# mypy cannot analyse their APIs; only the import resolution is silenced here.
+module = ["scipy.*", "statsmodels.*", "sympy.*", "z3.*"]
+ignore_missing_imports = true
