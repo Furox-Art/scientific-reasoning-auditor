@@ -38,7 +38,8 @@ test('unified Node wrapper executes real Python engine and preserves module iden
     const proof = report.criteria_matrix.criteria.find(row => row.id === 'proof_completeness');
     assert.equal(proof.execution_status, 'human_review_required');
     assert.match(readFileSync(join(dir, 'report.md'), 'utf8'), /Module execution/);
-    const natural = await sra.reviewManuscript(paper, { ...options, reportStyle: 'natural' });
+    // Report files are created exclusively, so the second run needs a fresh prefix.
+    const natural = await sra.reviewManuscript(paper, { ...options, out: join(dir, 'report-natural'), reportStyle: 'natural' });
     assert.equal(natural.code, 0, natural.stderr);
     // Independent executions may cross a second; only manifest creation times vary.
     const withoutClock = value => JSON.parse(JSON.stringify(value, (key, item) => {
@@ -48,8 +49,8 @@ test('unified Node wrapper executes real Python engine and preserves module iden
       }
       return item;
     }));
-    assert.deepEqual(withoutClock(JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8'))), withoutClock(report));
-    assert.match(readFileSync(join(dir, 'report.md'), 'utf8'), /Requested checks finished/);
+    assert.deepEqual(withoutClock(JSON.parse(readFileSync(join(dir, 'report-natural.json'), 'utf8'))), withoutClock(report));
+    assert.match(readFileSync(join(dir, 'report-natural.md'), 'utf8'), /Requested checks finished/);
     const catalog = await sra.capabilities({ stdio: 'pipe' });
     assert.equal(catalog.code, 0, catalog.stderr);
     assert.equal(JSON.parse(catalog.stdout).schema_version, 'cross-disciplinary-review/1.0');
