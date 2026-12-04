@@ -4,6 +4,7 @@ from pathlib import Path
 
 from sra.error_benchmark import bounded_json, error_label_template, run_error_benchmark
 from sra.error_evaluation import evaluate_errors, error_benchmark_markdown
+from sra.outputs import reject_existing_outputs, write_new
 
 COMMANDS = ('benchmark-errors', 'error-label-template', 'evaluate-errors')
 
@@ -33,6 +34,7 @@ def execute_error_command(args, parser, protect, same_document):
     protect(parser, [args.input, getattr(args, 'predictions', None), getattr(args, 'labels', None)], targets)
     if not template and same_document(*targets):
         parser.error('Benchmark JSON and Markdown outputs must be separate files.')
+    reject_existing_outputs(parser, targets)
     try:
         manifest = _read(args.input, 1024*1024)
         if template:
@@ -45,8 +47,7 @@ def execute_error_command(args, parser, protect, same_document):
         if not template:
             contents.append(error_benchmark_markdown(report))
         for target, content in zip(targets, contents):
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(content, encoding='utf-8')
+            write_new(parser, target, content)
     except (OSError, ValueError, TypeError, RuntimeError, RecursionError) as exc:
         parser.error(f'Error benchmark could not complete ({type(exc).__name__}); check frozen inputs and optional backends.')
     print('Benchmark outputs written; no scientific certification.')

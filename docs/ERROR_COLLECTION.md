@@ -59,13 +59,16 @@ qualifications, independence, actual blinding or permissions. No invitations
 or external messages are sent by these commands.
 
 ZIP timestamps and ordering are fixed; byte identity is promised only for the
-same inputs and Python/zlib environment. Inputs and imported review files are
-never overwritten, and two output paths that name one document through a symlink
-or hardlink are refused before any write. A preexisting output file at a distinct
-path is replaced, so choose a fresh `--out` prefix when an earlier report must be
-kept. Inputs are read within their byte bound. Do not place personal identities or
-returned human records in the public repository without an appropriate disclosure
-plan.
+same inputs and Python/zlib environment. Every `sra` report file uses exclusive
+file creation: a preexisting file, symlink or hardlink at an output path is
+refused before any read, network request or write, and two output paths that
+name one document through a symlink or hardlink are refused as well. Inputs and
+imported review files are never overwritten. `tools/error_review_pack.py` has a
+single `--out` and creates it exclusively too, but only after its own bounded
+input reads. Choose a fresh `--out` prefix, or remove the earlier report, when a
+command must run again. Inputs are read within their byte bound. Do not place
+personal identities or returned human records in the public repository without an
+appropriate disclosure plan.
 
 ## Inspect independently returned sheets
 

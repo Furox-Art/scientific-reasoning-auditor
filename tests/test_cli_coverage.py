@@ -91,10 +91,14 @@ class CliCoverageTests(unittest.TestCase):
         spec["reported"]["t"] = calculation["t"] + 1
         source.write_text(json.dumps(spec), encoding="utf-8")
         self.captured = io.StringIO()
-        printed = self.call_main("verify-stats", source, "--out", output, expected_code=1)
+        # Every output path is created exclusively, so a rerun needs a fresh one.
+        failing = self.root / "results" / "stats-fail.json"
+        printed = self.call_main("verify-stats", source, "--out", failing, expected_code=1)
         self.assertIn("status: FAIL", printed)
+        self.assertEqual(json.loads(failing.read_text())["status"], "FAIL")
         source.write_text("invalid JSON", encoding="utf-8")
-        with patch.object(sys, "argv", ["sra", "verify-stats", str(source), "--out", str(output)]):
+        with patch.object(sys, "argv", ["sra", "verify-stats", str(source), "--out",
+                                        str(self.root / "results" / "stats-invalid.json")]):
             with contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit) as exit_code:
                     cli.main()

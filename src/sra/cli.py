@@ -27,6 +27,7 @@ from sra.science_kernel_cli import COMMANDS as SCIENCE_COMMANDS, configure_scien
 from sra.logic_cli import configure_logic_commands, execute_logic_command
 from sra.toolkit_cli import configure_toolkit_commands, execute_toolkit_command
 from sra.error_benchmark_cli import COMMANDS as ERROR_COMMANDS, configure_error_commands, execute_error_command
+from sra.outputs import reject_existing_outputs, write_new
 
 
 def _reject_input_overwrite(
@@ -278,6 +279,7 @@ def main() -> int:
         _reject_input_overwrite(parser, [args.input], [json_path, md_path])
         if _same_document(json_path, md_path):
             parser.error("Paper review JSON and Markdown outputs must be separate files.")
+        reject_existing_outputs(parser, [json_path, md_path])
         try:
             result = review_paper(
                 args.input, model=args.model, base_url=args.base_url,
@@ -289,9 +291,8 @@ def main() -> int:
             markdown = paper_review_markdown(result)
         except (OSError, ValueError, RuntimeError, TypeError) as exc:
             parser.error(str(exc))
-        json_path.parent.mkdir(parents=True, exist_ok=True)
-        json_path.write_text(serialized, encoding="utf-8")
-        md_path.write_text(markdown, encoding="utf-8")
+        write_new(parser, json_path, serialized)
+        write_new(parser, md_path, markdown)
         print(f"Paper extracted text analyzed: {result['covered_characters']}/{result['extracted_characters']} characters in {result['chunks_reviewed']} chunks.")
         print("Source quotes are checked; scientific interpretations remain advisory.")
         print(f"JSON: {json_path.resolve()}")
@@ -299,6 +300,10 @@ def main() -> int:
         return 0
 
     if args.command == "benchmark-language":
+        out = Path(args.out)
+        if _same_document(out, Path(args.input).expanduser()):
+            parser.error("Output must not overwrite the annotated corpus.")
+        reject_existing_outputs(parser, [out])
         try:
             result = evaluate_arxiv_edit_pairs(
                 args.input, expected_sha256=args.expected_sha256,
@@ -307,11 +312,7 @@ def main() -> int:
             serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
         except (OSError, ValueError, TypeError, UnicodeError, SyntaxError, RecursionError) as exc:
             parser.error(str(exc))
-        out = Path(args.out)
-        if _same_document(out, Path(args.input).expanduser()):
-            parser.error("Output must not overwrite the annotated corpus.")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(serialized, encoding="utf-8")
+        write_new(parser, out, serialized)
         rates = result["conditional_detection"]
         print(f"Evaluated {result['rows_evaluated']} real scientific revision pairs "
               f"from {result['unique_papers']} papers.")
@@ -322,22 +323,28 @@ def main() -> int:
         return 0
 
     if args.command == "domain-aggregate":
+        out = Path(args.out)
+        if any(_same_document(out, Path(p).expanduser()) for p in args.reports):
+            parser.error("Output must not overwrite an input review.")
+        reject_existing_outputs(parser, [out])
         try:
             result = aggregate_domain_reports(args.reports)
             serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
         except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
             parser.error(str(exc))
-        out = Path(args.out)
-        if any(_same_document(out, Path(p).expanduser()) for p in args.reports):
-            parser.error("Output must not overwrite an input review.")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(serialized, encoding="utf-8")
+        write_new(parser, out, serialized)
         print(f"Aggregated {result['manuscripts']} externally supplied domain reviews.")
         print("Reviewer identity/independence NOT independently verified.")
         print(f"Report: {out.resolve()}")
         return 0
 
     if args.command == "writing-audit":
+        prefix = Path(args.out)
+        json_path, md_path = prefix.with_suffix(".json"), prefix.with_suffix(".md")
+        source = Path(args.input).expanduser().resolve()
+        if _same_document(source, json_path) or _same_document(source, md_path):
+            parser.error("Output paths must not overwrite the input manuscript.")
+        reject_existing_outputs(parser, [json_path, md_path])
         try:
             result = audit_academic_writing(
                 args.input, genre=args.genre,
@@ -347,18 +354,12 @@ def main() -> int:
                 discipline=args.discipline, grammar_engine=args.grammar_engine,
                 grammar_port=args.grammar_port, grammar_timeout=args.grammar_timeout,
             )
-            prefix = Path(args.out)
-            json_path, md_path = prefix.with_suffix(".json"), prefix.with_suffix(".md")
-            source = Path(args.input).expanduser().resolve()
-            if _same_document(source, json_path) or _same_document(source, md_path):
-                raise ValueError("Output paths must not overwrite the input manuscript.")
             serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
             markdown = writing_report_markdown(result)
         except (OSError, ValueError, RuntimeError, TypeError) as exc:
             parser.error(str(exc))
-        json_path.parent.mkdir(parents=True, exist_ok=True)
-        json_path.write_text(serialized, encoding="utf-8")
-        md_path.write_text(markdown, encoding="utf-8")
+        write_new(parser, json_path, serialized)
+        write_new(parser, md_path, markdown)
         print(f"Writing audit: {len(result['findings'])} editorial finding(s); "
               f"{len(result['style_suggestions'])} rule-based language suggestion(s); "
               f"{len(result['grammar_suggestions'])} local grammar suggestion(s).")
@@ -370,6 +371,13 @@ def main() -> int:
         return 0
 
     if args.command in ("domain-review", "domain-template", "domain-validate"):
+        out = Path(args.out)
+        source_paths = [Path(args.input).expanduser().resolve()]
+        if args.command == "domain-validate":
+            source_paths.append(Path(args.assessments).expanduser().resolve())
+        if any(_same_document(out, path) for path in source_paths):
+            parser.error("Output must not overwrite manuscript or assessments.")
+        reject_existing_outputs(parser, [out])
         try:
             if args.command == "domain-review":
                 result = audit_domain_file(args.input, args.discipline)
@@ -384,59 +392,52 @@ def main() -> int:
             serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
         except (OSError, ValueError, RuntimeError, TypeError, KeyError) as exc:
             parser.error(str(exc))
-        out = Path(args.out)
-        source_paths = [Path(args.input).expanduser().resolve()]
-        if args.command == "domain-validate":
-            source_paths.append(Path(args.assessments).expanduser().resolve())
-        if any(_same_document(out, path) for path in source_paths):
-            parser.error("Output must not overwrite manuscript or assessments.")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(serialized, encoding="utf-8")
+        write_new(parser, out, serialized)
         print(f"{args.command}: {out.resolve()}")
         return 0
 
     if args.command == "doi-check":
+        out = Path(args.out)
+        if _same_document(out, Path(args.input).expanduser()):
+            parser.error("Output must not overwrite the original document.")
+        reject_existing_outputs(parser, [out])
         try:
             result = verify_dois(args.input, online=args.online, limit=args.limit)
             serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
         except (OSError, ValueError, RuntimeError, TypeError) as exc:
             parser.error(str(exc))
-        out = Path(args.out)
-        if _same_document(out, Path(args.input).expanduser()):
-            parser.error("Output must not overwrite the original document.")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(serialized, encoding="utf-8")
+        write_new(parser, out, serialized)
         print(f"DOI scan: {result['found_count']} found; {result['checked_count']} returned.")
         print(f"Report: {out.resolve()}")
         return 0
 
     if args.command == "benchmark-pmc":
+        out = Path(args.out)
+        if _same_document(out, Path(args.manifest).expanduser()):
+            parser.error("Output must not overwrite the input manifest.")
+        reject_existing_outputs(parser, [out])
         try:
             result = run_pmc_benchmark(args.manifest, online=args.online, limit=args.limit)
             serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
         except (OSError, ValueError, RuntimeError, TypeError) as exc:
             parser.error(str(exc))
-        out = Path(args.out)
-        if _same_document(out, Path(args.manifest).expanduser()):
-            parser.error("Output must not overwrite the input manifest.")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(serialized, encoding="utf-8")
+        write_new(parser, out, serialized)
         print(f"PMC test: {result['processed']}/{result['total_requested']} processed.")
         print("Expert-labeled scientific performance: NOT EVALUATED.")
         print(f"Report: {out.resolve()}")
         return 0 if result["failed"] == 0 else 1
 
     if args.command == "evaluate-labels":
+        out = Path(args.out)
+        if out.resolve() in (Path(args.benchmark).resolve(), Path(args.labels).resolve()):
+            parser.error("Output must not overwrite the benchmark or label source.")
+        reject_existing_outputs(parser, [out])
         try:
             result = evaluate_blinded_labels(args.benchmark, args.labels)
             serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
         except (OSError, ValueError, RuntimeError, TypeError, KeyError) as exc:
             parser.error(str(exc))
-        out = Path(args.out)
-        if out.resolve() in (Path(args.benchmark).resolve(), Path(args.labels).resolve()):
-            parser.error("Output must not overwrite the benchmark or label source.")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(serialized, encoding="utf-8")
+        write_new(parser, out, serialized)
         print(f"Evaluated {result['labelled_units']} blinded-labelled units.")
         print(f"Report: {out.resolve()}")
         return 0
@@ -455,6 +456,11 @@ def main() -> int:
         return 0
 
     if args.command == "adjudicate-labels":
+        out = Path(args.out)
+        inputs = [args.benchmark, args.reviewer_a, args.reviewer_b, args.adjudications]
+        if any(_same_document(out, Path(item)) for item in inputs):
+            parser.error("Output must not overwrite the benchmark, worksheets or adjudications.")
+        reject_existing_outputs(parser, [out])
         try:
             result = merge_adjudicated_labels(
                 args.benchmark, args.reviewer_a, args.reviewer_b, args.adjudications
@@ -462,12 +468,7 @@ def main() -> int:
             serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
         except (OSError, ValueError, RuntimeError, TypeError, KeyError) as exc:
             parser.error(str(exc))
-        out = Path(args.out)
-        inputs = [args.benchmark, args.reviewer_a, args.reviewer_b, args.adjudications]
-        if any(_same_document(out, Path(item)) for item in inputs):
-            parser.error("Output must not overwrite the benchmark, worksheets or adjudications.")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(serialized, encoding="utf-8")
+        write_new(parser, out, serialized)
         print(
             f"Merged {len(result['cases'])} units; "
             f"{result['inter_reviewer_agreement']['disagreements']} disagreement(s)."
@@ -488,16 +489,16 @@ def main() -> int:
         inputs = [args.input]
     _reject_input_overwrite(parser, inputs, outputs)
     _reject_output_alias(parser, outputs)
+    reject_existing_outputs(parser, outputs)
     if args.command == "audit":
         try:
             report = audit_file(args.input, args.semantic_review)
         except (OSError, ValueError, RuntimeError, json.JSONDecodeError) as exc:
             parser.error(str(exc))
         prefix = Path(args.out)
-        prefix.parent.mkdir(parents=True, exist_ok=True)
         json_path, md_path = prefix.with_suffix(".json"), prefix.with_suffix(".md")
-        json_path.write_text(json.dumps(report.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
-        md_path.write_text(to_markdown(report), encoding="utf-8")
+        write_new(parser, json_path, json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
+        write_new(parser, md_path, to_markdown(report))
         graph = report.reasoning_graph
         print(f"Audit complete: {len(report.findings)} findings; {len(report.claim_evidence_candidates)} extracted claims; {len(graph.get('nodes', []))} graph nodes and {len(graph.get('edges', []))} graph edges.")
         if report.semantic_review:
@@ -514,8 +515,7 @@ def main() -> int:
         except (OSError, ValueError, RuntimeError) as exc:
             parser.error(str(exc))
         output = Path(args.out)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        write_new(parser, output, json.dumps(result, ensure_ascii=False, indent=2))
         print(f"Semantic review template created for {len(result['assessments'])} inference(s).")
         print(f"Review mode: {result['review_mode']}")
         print(f"Template: {output.resolve()}")
@@ -546,13 +546,9 @@ def main() -> int:
         except (OSError, ValueError, RuntimeError, json.JSONDecodeError, TypeError) as exc:
             parser.error(str(exc))
         output = Path(args.out)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(serialized_completed, encoding="utf-8")
+        write_new(parser, output, serialized_completed)
         provenance_path = output.with_name(output.stem + ".provenance.json")
-        provenance_path.write_text(
-            json.dumps(provenance, ensure_ascii=False, indent=2, allow_nan=False),
-            encoding="utf-8",
-        )
+        write_new(parser, provenance_path, json.dumps(provenance, ensure_ascii=False, indent=2, allow_nan=False))
         print(f"Model review saved: {output.resolve()}")
         print(f"Model request provenance: {provenance_path.resolve()}")
         print(f"Structural validation: {validation['status']}")
@@ -569,8 +565,7 @@ def main() -> int:
     except (OSError, ValueError, RuntimeError, ArithmeticError, TypeError) as exc:
         parser.error(str(exc))
     output = Path(args.out)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(serialized_result, encoding="utf-8")
+    write_new(parser, output, serialized_result)
     print(f"{'Scientific' if args.command == 'verify-science' else 'Statistics'} verification status: {result['status']}")
     print(f"Result: {output.resolve()}")
     return 0 if result["status"] == "PASS" else 1

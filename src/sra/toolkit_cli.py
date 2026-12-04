@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from sra.document import load_document
+from sra.outputs import reject_existing_outputs, write_new
 from sra.review import load_spec_file
 from sra.toolkit import verify_toolkit_spec
 from sra.toolkit_report import toolkit_markdown
@@ -27,6 +28,7 @@ def execute_toolkit_command(args,parser,protect,same_document):
     protect(parser,[args.input,getattr(args,'manuscript',None),getattr(args,'claims',None)],targets)
     if same_document(*targets):
         parser.error("Toolkit JSON and Markdown outputs must be separate files.")
+    reject_existing_outputs(parser, targets)
     try:
         if args.command=='benchmark-evidence':
             from sra.evidence_benchmark import evaluate_scifact,benchmark_markdown
@@ -42,8 +44,7 @@ def execute_toolkit_command(args,parser,protect,same_document):
             markdown=toolkit_markdown(report)
         contents = [json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False),markdown]
         for target,content in zip(targets,contents):
-            target.parent.mkdir(parents=True,exist_ok=True)
-            target.write_text(content,encoding="utf-8")
+            write_new(parser,target,content)
     except (ImportError,OSError,ValueError,RuntimeError,TypeError,RecursionError) as exc:
         parser.error(f"Toolkit input could not be processed ({type(exc).__name__}); check the specification and [toolkit] extra.")
     print(f"Toolkit execution: {report['execution_status']}; scientific validity is not established.")

@@ -1,4 +1,5 @@
 """CLI preflight must not overwrite any input when --out collides."""
+import argparse
 import contextlib
 import io
 import os
@@ -156,6 +157,103 @@ class CLISafetyTests(unittest.TestCase):
             self.assertEqual(caught.exception.code,2)
             self.assertIn("Could not safely resolve",errors.getvalue())
             self.assertFalse((Path(tmp)/"report.json").exists())
+
+
+class CLIExclusiveOutputTests(unittest.TestCase):
+    """An output that already exists is never replaced, aliased or partly written."""
+
+    def _manuscript(self, root):
+        paper = Path(root) / "paper.md"
+        paper.write_text("# Methods\nA method.\n# Results\nA result.\n# Conclusion\nA conclusion.")
+        return paper
+
+    def _refuse(self, args):
+        errors = io.StringIO()
+        with patch.object(sys, "argv", ["sra", *args]):
+            with contextlib.redirect_stdout(io.StringIO()):
+                with contextlib.redirect_stderr(errors):
+                    with self.assertRaises(SystemExit) as caught:
+                        main()
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("already exists", errors.getvalue())
+
+    def test_existing_output_is_refused_before_any_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paper = self._manuscript(tmp)
+            prefix = Path(tmp) / "report"
+            json_path, md_path = prefix.with_suffix(".json"), prefix.with_suffix(".md")
+            json_path.write_text("earlier report\n", encoding="utf-8", newline="")
+            before = json_path.read_bytes()
+            self._refuse(["audit", str(paper), "--out", str(prefix)])
+            self.assertEqual(json_path.read_bytes(), before)
+            self.assertFalse(md_path.exists(), "no part of the report may be written after a refusal")
+
+    def test_second_run_into_the_same_prefix_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paper = self._manuscript(tmp)
+            prefix = Path(tmp) / "report"
+            with patch.object(sys, "argv", ["sra", "audit", str(paper), "--out", str(prefix)]):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(main(), 0)
+            before = (prefix.with_suffix(".json").read_bytes(), prefix.with_suffix(".md").read_bytes())
+            self._refuse(["audit", str(paper), "--out", str(prefix)])
+            after = (prefix.with_suffix(".json").read_bytes(), prefix.with_suffix(".md").read_bytes())
+            self.assertEqual(after, before)
+
+    def test_output_that_is_a_second_name_for_a_document_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paper = self._manuscript(tmp)
+            other = Path(tmp) / "earlier.json"
+            other.write_text("earlier report\n", encoding="utf-8", newline="")
+            alias = Path(tmp) / "report.json"
+            try:
+                alias.symlink_to(other)
+            except (OSError, NotImplementedError):
+                # Windows needs Developer Mode or elevation for symlinks; a hard
+                # link is the other way to give one document two names.
+                try:
+                    os.link(other, alias)
+                except OSError as error:
+                    self.fail(
+                        "this platform can create neither a symlink nor a hard link, so "
+                        f"the exclusive-output guard cannot be exercised: {error}"
+                    )
+            before = other.read_bytes()
+            self._refuse(["audit", str(paper), "--out", str(Path(tmp) / "report")])
+            self.assertEqual(other.read_bytes(), before)
+            self.assertFalse((Path(tmp) / "report.md").exists())
+
+    def test_subcommand_output_is_exclusive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paper = self._manuscript(tmp)
+            out = Path(tmp) / "template.json"
+            out.write_text("earlier template\n", encoding="utf-8", newline="")
+            before = out.read_bytes()
+            self._refuse(["review-template", str(paper), "--out", str(out)])
+            self.assertEqual(out.read_bytes(), before)
+
+    def test_write_new_refuses_an_existing_document(self):
+        from sra.outputs import write_new
+
+        parser = argparse.ArgumentParser()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.json"
+            path.write_text("earlier\n", encoding="utf-8", newline="")
+            with contextlib.redirect_stderr(io.StringIO()) as errors:
+                with self.assertRaises(SystemExit) as caught:
+                    write_new(parser, path, "replacement")
+            self.assertEqual(caught.exception.code, 2)
+            self.assertIn("already exists", errors.getvalue())
+            self.assertEqual(path.read_text(encoding="utf-8"), "earlier\n")
+
+    def test_write_new_creates_a_missing_parent_directory(self):
+        from sra.outputs import write_new
+
+        parser = argparse.ArgumentParser()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "reports" / "nested" / "report.json"
+            write_new(parser, path, "fresh\n")
+            self.assertEqual(path.read_text(encoding="utf-8"), "fresh\n")
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from sra.capabilities import capabilities, STUDY_TYPES
 from sra.domain_evidence import PROFILES
+from sra.outputs import reject_existing_outputs, write_new
 from sra.review import load_spec_file, review_manuscript
 from sra.review_report import review_markdown
 
@@ -44,6 +45,7 @@ def execute_review_command(args, parser, protect, same_document, review=review_m
     protect(parser, [args.input, args.statistics_spec, args.scientific_spec, args.logic_spec, args.toolkit_spec], targets)
     if same_document(*targets):
         parser.error("Review JSON and Markdown outputs must be separate files.")
+    reject_existing_outputs(parser, targets)
     try:
         result = review(
             args.input, study_type=args.study_type, disciplines=args.discipline,
@@ -60,8 +62,7 @@ def execute_review_command(args, parser, protect, same_document, review=review_m
         serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
         markdown = review_markdown(result, style=args.report_style)
         for target, content in zip(targets, (serialized, markdown)):
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(content, encoding="utf-8")
+            write_new(parser, target, content)
     except (OSError, ValueError, RuntimeError, TypeError, RecursionError) as exc:
         parser.error(f"Unified review could not complete ({type(exc).__name__}); check inputs and configuration.")
     print(f"Execution: {result['execution_status']}; not scientific quality or validity.")

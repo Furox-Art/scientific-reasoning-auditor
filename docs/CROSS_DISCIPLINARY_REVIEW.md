@@ -24,7 +24,10 @@ sra review examples/unified_review/computational_physics.md --study-type computa
 
 Outputs are `reports/<name>.json` and `.md`. The JSON report follows
 [`cross-disciplinary-review/1.0`](../schemas/cross-disciplinary-review.schema.json).
-The input manuscript and supplied specifications are never overwritten.
+The input manuscript and supplied specifications are never overwritten, and the
+two report files are created exclusively: a preexisting file, symlink or hardlink
+at either output path is refused before any read, network request or write, so
+use a fresh `--out` prefix to run the command again.
 
 ## Declared study type and selected disciplines
 

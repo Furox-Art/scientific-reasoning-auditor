@@ -25,6 +25,14 @@ The Python package (`scientific-reasoning-auditor`) and the Node.js adapter
 
 ## [Unreleased]
 
+- Every CLI report file is now created exclusively: a preexisting file, symlink
+  or hardlink at `--out` (or at either file of a `.json`/`.md` prefix pair) is
+  refused before any read, network request or write, so an earlier report, an
+  input or an imported review can no longer be replaced. Rerunning a command
+  needs a fresh `--out` prefix or removal of the earlier report. `validation-pack`
+  writes a directory instead and keeps its own rule that the output directory
+  must be new or empty.
+
 - `statistic_consistency` now abstains (UNDETERMINED) instead of refuting when a
   discrepancy under the default undeclared two-sided t/z tail or uncorrected F df is
   also consistent with a plausible undeclared analysis choice: a one-tailed test in

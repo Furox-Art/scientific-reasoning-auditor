@@ -748,6 +748,8 @@ formula extraction and expert-rated precision/recall are not established.
 
 Never run untrusted supplementary code automatically. Any future execution layer must be sandboxed, resource-limited and explicit about network, file and process permissions. Preserve original source files; reports are written separately.
 
+Every `sra` report file is created exclusively: a preexisting file, symlink or hardlink at `--out` (or at either file of a `.json`/`.md` prefix pair) is refused before any read, network request or write, and inputs and imported review files are never overwritten. Rerunning a command therefore needs a fresh `--out` prefix or removal of the earlier report. `sra validation-pack` writes a directory instead and keeps its own rule that the output directory must be new or empty.
+
 ## Read-only PyPI download monitoring
 
 GitHub Actions checks this project's public PyPI download statistics once per day using a single GET request to the PyPI Stats API. The monitor uses only Python's standard library, has no package-install step, does not request wheel or source archives, and does not write back to the repository or send notifications. A manual run is available through the GitHub Actions PyPI download monitor (read-only) workflow. If PyPI Stats has not indexed a newly published package yet, the run reports that state and checks again on the next scheduled run. Statistics are aggregate counts and can include activity from other automated clients.

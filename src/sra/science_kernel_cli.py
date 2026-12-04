@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from sra.science_kernel_spec import MAX_BYTES
+from sra.outputs import reject_existing_outputs, write_new
 from sra.report import _safe_md
 
 COMMANDS = ('prove-science', 'verify-science-certificate')
@@ -69,12 +70,12 @@ def execute_science_command(args, parser, protect, same_document):
     protect(parser, [args.spec, getattr(args, 'certificate', None)], targets)
     if same_document(*targets):
         parser.error('Proof JSON and Markdown output files must be separate.')
+    reject_existing_outputs(parser, targets)
     try:
         spec = _read(args.spec)
         report = prove_science(spec) if args.command == COMMANDS[0] else verify_science_certificate(spec, _read(args.certificate))
         for target, content in zip(targets, (json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False), science_proof_markdown(report))):
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(content, encoding='utf-8', newline='\n')
+            write_new(parser, target, content, newline='\n')
     except (OSError, ValueError, TypeError, RuntimeError) as exc:
         parser.error(f'Scientific proof could not complete ({type(exc).__name__}); check bounded structured input.')
     print('Finite formal engine completed; empirical scientific truth is not certified.')
