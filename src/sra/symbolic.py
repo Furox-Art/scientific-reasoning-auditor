@@ -139,9 +139,9 @@ def worker():
 def verify_symbolic(item,backend):
     try:
         result=subprocess.run([sys.executable,'-I','-c','from sra.symbolic import worker; worker()'],
-            input=json.dumps(item),text=True,capture_output=True,timeout=5,check=False)
+            input=json.dumps(item),text=True,capture_output=True,timeout=60,check=False)
         if result.returncode or len(result.stdout)>65536:
             raise ValueError('Symbolic worker did not complete.')
         return tuple(json.loads(result.stdout))
     except subprocess.TimeoutExpired:
-        return 'UNDETERMINED',{'meaning':'Symbolic worker reached its five-second budget; no proof is issued.'}
+        return 'UNDETERMINED',{'meaning':'Symbolic worker reached its sixty-second budget; no proof is issued.'}

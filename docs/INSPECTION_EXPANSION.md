@@ -68,7 +68,7 @@ This is not a general theorem prover.
 Limits: 1..3 variables, 256 characters/64 AST nodes/10 nesting levels per
 expression, four non-nested function calls, no nested powers, estimated expansion
 width <=256, at most eight symbolic checks per report. Each symbolic operation
-runs in an isolated Python subprocess with a five-second timeout. A timeout is
+runs in an isolated Python subprocess with a sixty-second timeout. A timeout is
 undetermined, not proof; load-dependent budget outcomes are possible. The selected
 interpreter must have this source checkout installed, as required by Node too.
 
