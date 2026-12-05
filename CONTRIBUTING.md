@@ -106,7 +106,7 @@ environment fingerprint, and it tracks the calculation rules rather than the
 package release. It is currently 0.10.1 while the package is 0.11.0.
 
 The npm adapter has its own independent version in `package.json` (currently
-0.4.0). No automated lockstep check exists; verify by hand.
+0.11.1). No automated lockstep check exists; verify by hand.
 
 Record user-visible changes in `CHANGELOG.md` under `## [Unreleased]` using
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) headings.

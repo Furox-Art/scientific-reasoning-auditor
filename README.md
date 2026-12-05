@@ -60,7 +60,7 @@ A research-software project for auditing the reasoning chain in scientific manus
 
 The software exposes reviewable reasoning risks with evidence locations and reproducibility metadata. It does not declare a manuscript scientifically true or false.
 
-## Current status: Python v0.11.0 / Node v0.4.0
+## Current status: Python v0.11.0 / Node v0.11.1
 
 The [local inspection toolkit](docs/DETERMINISTIC_TOOLKIT.md)
 integrates SymPy polynomial/calculus checks, Pint unit conversions, SciPy raw-data
@@ -88,7 +88,7 @@ study-type applicability, required evidence, available checks, source-bound
 execution references and explicit human/unsupported assessments. It covers broad
 review questions without claiming exhaustive coverage or scientific certification.
 
-Python 0.11.0 and Node adapter 0.4.0 include the source-bound review, deterministic
+Python 0.11.0 and Node adapter 0.11.1 include the source-bound review, deterministic
 toolkit, research/grouped methods and discrepancy-evaluation interfaces described
 above. Install the required optional Python extras for the requested backends.
 The GitHub source archive includes the MCP adapter, examples and offline reviewer
@@ -329,12 +329,12 @@ The functions return `{ code, signal, stdout, stderr }`. By default command outp
 After the initial npm release has created the package, configure a GitHub Actions Trusted Publisher in npm package settings with owner Furox-Art, repository scientific-reasoning-auditor, workflow filename npm-publish.yml, and no environment. Allow direct npm publish. The workflow uses GitHub-hosted runners, Node.js 24+, npm 11.5.1+, and the id-token: write permission; it stores no npm publish token.
 
 To publish a subsequent npm version, update package.json, commit the change, and
-push a matching tag such as npm-v0.4.0. The workflow runs Python, Node and MCP
+push a matching tag such as npm-v0.11.1. The workflow runs Python, Node and MCP
 tests and npm pack --dry-run before publishing via OIDC. The package already
 exists and uses the configured GitHub Trusted Publisher.
 
 GitHub Releases also publish the adapter automatically. A stable release tagged
-`v<package.json version>` (for example v0.4.0) publishes it through this
+`v<package.json version>` (for example v0.11.1) publishes it through this
 workflow, while a project-line release tagged `v<pyproject version>` (for
 example v0.11.0) skips the npm publish with a notice. The npm-v<version> tag
 path above still works for adapter-only releases.
@@ -764,7 +764,7 @@ Parsing improvements can change extracted claims, node IDs and reasoning-graph f
 
 Release tags are permitted to publish only if the tagged commit is reachable from `origin/main`; both PyPI and npm workflows enforce this ancestry before build or publishing. This repository-side guard complements, but does not replace, GitHub protected tags and release-environment approval.
 
-### Readable English reports (Python 0.11.0 / npm 0.4.0)
+### Readable English reports (Python 0.11.0 / npm 0.11.1)
 
 Unified review now defaults to a concise English report. Use
 `sra review paper.md --report-style technical --out reports/review` for the full
@@ -774,13 +774,13 @@ Python: `review_markdown(report, style="natural")`. Node:
 `reviewManuscript("paper.md", { reportStyle: "natural" })`.
 MCP: `review_manuscript(content, report_style="natural")` adds `readable_report`;
 omit the option to retain the original structured response.
-Python 0.11.0 is required by npm 0.4.0.
+Python 0.11.0 is required by npm 0.11.1.
 See [report presentation](docs/REPORT_STYLE.md). This feature does not rewrite
 manuscripts or identify whether text was written by AI.
 
 ### Scientific-method record audits
 
-Python 0.11.0 / npm 0.4.0 also add four scoped checks:
+Python 0.11.0 / npm 0.11.1 also add four scoped checks:
 `novelty_comparison`, `literature_search_audit`, `measurement_agreement`, and
 `question_method_alignment`. Run
 `sra verify-toolkit examples/method-audits.json --out reports/methods`.

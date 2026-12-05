@@ -49,6 +49,9 @@ The Python package (`scientific-reasoning-auditor`) and the Node.js adapter
 - README current status aligned to Python 0.11.0 / Node 0.4.0; prospective blinded
   human validation explicitly marked PENDING (cannot be performed by the software).
   No new human labels, prospective or multi-field accuracy claim is made.
+- Maintenance release of the Node.js adapter only: `package.json` moves to 0.11.1
+  with no behaviour, API or dependency change, and the Python package stays at
+  0.11.0. Adapter version references in README, CONTRIBUTING and docs were aligned.
 
 ## [0.10.0] - 2026-11-16
 

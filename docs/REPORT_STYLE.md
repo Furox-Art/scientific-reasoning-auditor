@@ -33,7 +33,7 @@ Text cues and model advice do not establish an error. There is no overall
 scientific quality score.
 
 Node accepts `reviewManuscript(path, { reportStyle: "natural" })` or
-`reportStyle: "technical"`. npm 0.4.0 requires Python 0.11.0 or newer, installed
+`reportStyle: "technical"`. npm 0.11.1 requires Python 0.11.0 or newer, installed
 separately. Python's default renderer and the CLI default are natural; callers
 that depend on the older Markdown headings should select technical explicitly.
 Default structured JSON payloads and numerical analysis are unchanged. The review
