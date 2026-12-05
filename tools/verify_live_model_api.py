@@ -49,8 +49,11 @@ def main(argv: list[str] | None = None) -> int:
     if not options.confirm_send_synthetic:
         parser.error("Explicit --confirm-send-synthetic consent is required before network requests.")
     if not os.environ.get(options.api_key_env):
+        # Neither the key value nor the environment-variable name is written to
+        # any stream: credential identifiers and secrets must never reach logs.
         print(
-            f"LIVE_API_NOT_TESTED: {options.api_key_env} is not configured; no request was sent.",
+            "LIVE_API_NOT_TESTED: no API key is configured in the environment "
+            "variable selected by --api-key-env; no request was sent.",
             file=sys.stderr,
         )
         return 3
