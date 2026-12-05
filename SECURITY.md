@@ -7,8 +7,8 @@ and the latest released version of the Node.js adapter.
 
 | Package | Supported |
 | --- | --- |
-| `scientific-reasoning-auditor` (PyPI) | 0.5.x |
-| `scientific-reasoning-auditor` (npm adapter) | 0.1.x |
+| `scientific-reasoning-auditor` (PyPI) | 0.11.x |
+| `scientific-reasoning-auditor` (npm adapter) | 0.4.x |
 
 Older releases do not receive security fixes; upgrade to the latest release.
 

@@ -7,9 +7,11 @@
 # Run on demand:
 #   pre-commit run --all-files
 #
-# Only generic file-hygiene hooks are configured. This repository has no ruff,
-# flake8, black, isort or mypy configuration, so no formatter or linter hook is
-# enabled here. Add one only together with its configuration.
+# Only generic file-hygiene hooks are configured; no formatter or linter hook is
+# enabled here. ruff and mypy are configured in pyproject.toml ([tool.ruff] and
+# [tool.mypy]) and run by the `lint` job of .github/workflows/tests.yml
+# (python -m ruff check src tests tools and python -m mypy). Add a hook only
+# together with its configuration.
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks

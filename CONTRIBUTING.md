@@ -71,9 +71,19 @@ python -m twine check dist/*
 ## Local hooks
 
 `.pre-commit-config.yaml` runs only generic whitespace, YAML, JSON, TOML and
-merge-conflict checks. This repository has no `ruff`, `flake8`, `black`, `isort`
-or `mypy` configuration, so no formatter or linter hook is configured; do not
-add one without agreeing on the tool and its configuration first.
+merge-conflict checks; it enables no formatter or linter hook. Linting and type
+checking are configured in `pyproject.toml` (`[tool.ruff]` and `[tool.mypy]`)
+and enforced by the `lint` job of `.github/workflows/tests.yml`, which pins
+`ruff==0.17.6` and `mypy==2.4.1` and runs:
+
+```bash
+python -m pip install "ruff==0.17.6" "mypy==2.4.1"
+python -m ruff check src tests tools
+python -m mypy
+```
+
+Run the same commands locally before opening a pull request. Add a formatter or
+linter hook only together with its configuration.
 
 ```bash
 python -m pip install pre-commit
@@ -87,10 +97,16 @@ The Python version is declared in three places and must stay in lockstep:
 
 - `pyproject.toml` -> `[project].version`
 - `src/sra/__init__.py` -> `__version__`
-- `src/sra/provenance.py` -> `RULESET_VERSION`
+- `CITATION.cff` -> `version`
+
+`src/sra/provenance.py` -> `RULESET_VERSION` is a separate reasoning-ruleset
+version, not the package version: it is recorded next to `auditor_version` in
+the provenance manifest and in the environment block hashed into the
+environment fingerprint, and it tracks the calculation rules rather than the
+package release. It is currently 0.10.1 while the package is 0.11.0.
 
 The npm adapter has its own independent version in `package.json` (currently
-0.1.x). No automated lockstep check exists; verify by hand.
+0.4.0). No automated lockstep check exists; verify by hand.
 
 Record user-visible changes in `CHANGELOG.md` under `## [Unreleased]` using
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) headings.
