@@ -1,0 +1,101 @@
+name: Feature request
+description: Propose a CLI command, flag, Python API, MCP tool, adapter change or documentation change
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read CONTRIBUTING.md before proposing. The constraints that decide most
+        proposals are that `tests/` must keep 100% statement and branch coverage
+        of `src/sra`, `ruff` and `mypy` must stay clean, the tool must stay
+        read-only with respect to inputs, and any command, flag or interpretation
+        rule you document in README.md has to exist. Say which of those your idea
+        respects.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What cannot be done today
+      description: Describe the situation, not the solution. Which screening, evidence-traceability or review decision can you not currently make?
+      placeholder: |
+        I cannot get a source-located candidate for a reported statistic inside a
+        table extracted from a PDF, because ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: The interface you have in mind — a new `sra` subcommand, CLI flag, keyword argument, report field, MCP tool or environment variable.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - "Manuscript audit and evidence graph (sra audit, src/sra/audit.py, src/sra/checks.py)"
+        - "Document and PDF input (src/sra/document.py, src/sra/pdf_visual.py)"
+        - "Statistics and measurement (sra verify-stats, src/sra/stats.py, src/sra/statistics_review.py)"
+        - "Logic and formal verification (sra verify-logic, src/sra/logic.py)"
+        - "Science kernel and certificates (sra prove-science, sra verify-science-certificate)"
+        - "Toolkit and inspection candidates (sra verify-toolkit, sra prepare-inspection, sra benchmark-evidence)"
+        - "Unified and capability reporting (sra review, sra capabilities)"
+        - "Writing, discipline and domain review (sra writing-audit, sra domain-review)"
+        - "Semantic and model-backed review (sra review-template, sra review-model, sra paper-review)"
+        - "Citations and DOIs (sra doi-check, src/sra/doi.py)"
+        - "Benchmarks and label evaluation (sra benchmark-pmc, sra evaluate-labels, sra benchmark-errors)"
+        - "Reports, schemas and provenance (src/sra/report.py, schemas/, src/sra/provenance.py)"
+        - "Node.js adapter (index.js, index.d.ts, bin/sra.js, test/)"
+        - "MCP adapter (mcp_server/)"
+        - "Tests or CI"
+        - "Documentation accuracy"
+        - "Packaging or release process"
+        - "Performance"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: where-it-runs
+    attributes:
+      label: Where must it be tested
+      description: "The `tests` workflow runs the Python suite on Python 3.11, 3.12 and 3.15 and the Node.js suite on Node 18, 22 and 24. The `MCP adapter tests` workflow runs `mcp_server/tests` on the same three Python versions."
+      options:
+        - "Python suite only — covered by `tests/`"
+        - "Node.js suite only — covered by `test/` and `npm test`"
+        - "MCP adapter only — covered by `mcp_server/tests`"
+        - "More than one of the above"
+        - "Not sure"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: invariants
+    attributes:
+      label: How this keeps the repository's gates green
+      description: Tick what your change preserves. If none apply, say why the gate still holds.
+      options:
+        - label: New or changed behaviour is covered by tests, so the 100% statement and branch coverage floor for `src/sra` still passes.
+        - label: The `python -m ruff check src tests tools` and `python -m mypy` gates stay clean.
+        - label: "`python -m compileall -q src tests tools` and `PYTHONPATH=src python tools/evaluate_heuristics.py --require-perfect-on-synthetic` still pass."
+        - label: README.md is updated in the same change, including the interpretation rule for any new or changed finding.
+        - label: The tool still never overwrites a source manuscript, template or review document.
+        - label: If a release is involved, `pyproject.toml` and `src/sra/__init__.py` keep the same version.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+    validations:
+      required: false
+
+  - type: textarea
+    id: contribution
+    attributes:
+      label: Willing to implement it
+      description: No bot opens pull requests here; a human pull request is the way a change lands.
+    validations:
+      required: false

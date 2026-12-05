@@ -1,0 +1,74 @@
+name: Question
+description: How to use, configure or interpret scientific-reasoning-auditor
+title: ""
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For behaviour that contradicts the documentation, use the bug report
+        template instead — a question that turns out to be a defect is faster to
+        act on as a bug. For a suspected vulnerability, use the private advisory
+        route in SECURITY.md and do not open a public issue.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: What are you trying to do
+      description: Include the command or Python call you ran, the input format involved, and what you expected.
+      placeholder: |
+        I want `sra audit` to produce a reasoning graph for a PDF manuscript and
+        I am not sure whether the `pdf` extra or an OCR install is required.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Relevant command output, report or code
+      description: The JSON or Markdown reports the tool emits are usually what is needed. Redact manuscript text and anything else private.
+      render: json
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Version and entry point
+      description: Which artifact did you install, and which command, Python API or MCP tool are you calling?
+      placeholder: "PyPI 0.11.0, sra audit"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Which surface is the question about
+      options:
+        - "The `sra` CLI from the Python package"
+        - "The Python API in src/sra"
+        - "The Node.js adapter (index.js, bin/sra.js, npm)"
+        - "The MCP adapter in mcp_server/"
+        - "Interpretation of a finding or report field"
+        - "Install, extras or packaging"
+        - "Not sure"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: "Operating system and Python version; add the Node version for the Node.js adapter and any OCR engine when a PDF is involved."
+      placeholder: "Linux, CPython 3.11, Node 22"
+    validations:
+      required: true
+
+  - type: textarea
+    id: read
+    attributes:
+      label: What you have already read
+      description: README.md covers install, the manuscript audit, the reasoning graph and semantic review, academic writing review, the statistical and advanced checks, the Node.js and MCP surfaces, and the safety and scope rules.
+      placeholder: "README.md, the 'Run manuscript audit' and 'Safety and scope' sections"
+    validations:
+      required: false

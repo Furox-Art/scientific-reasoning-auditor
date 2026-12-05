@@ -1,0 +1,148 @@
+name: Bug report
+description: Something scientific-reasoning-auditor did that contradicts its documented behaviour
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `scientific-reasoning-auditor` emits review signals rather than verdicts,
+        and its README states the interpretation rules for every finding. A useful
+        bug report therefore shows the documented behaviour and the real behaviour
+        side by side. If the problem is a security vulnerability rather than a
+        defect, do not file it here — use the private advisory route in
+        SECURITY.md.
+
+  - type: textarea
+    id: expected-vs-actual
+    attributes:
+      label: What happened, and what the documentation says should happen
+      description: Quote the exact error or unexpected output, and name the README section, `sra --help` text or docstring that says otherwise.
+      placeholder: |
+        `sra audit manuscript.md --out report` emitted a finding with
+        `"severity": "high"` for a source quote the README says is only a
+        candidate requiring review ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: The smallest command, Python snippet or manuscript input that shows it. A minimal failing case is far more useful than a description of your real manuscript.
+      placeholder: |
+        1. `python -m pip install scientific-reasoning-auditor`
+        2. `sra audit examples/scientific-proof.json --out /tmp/out`
+        3. observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: commands
+    attributes:
+      label: Exact commands and output
+      description: Include the exit code, not just stdout. `echo $?` is the part that usually matters.
+      render: shell
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version and registry
+      description: Which artifact did you install, and from where? For a source checkout, give the commit.
+      placeholder: "PyPI 0.11.0, or main at <commit>"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: entry-point
+    attributes:
+      label: Which entry point
+      description: The CLI is declared once in `pyproject.toml` as `sra = "sra.cli:main"`; the Node.js adapter exposes the same name through `bin/sra.js`.
+      multiple: true
+      options:
+        - "sra audit"
+        - "sra review-template"
+        - "sra review-model"
+        - "sra paper-review"
+        - "sra verify-stats"
+        - "sra writing-audit"
+        - "sra domain-review"
+        - "sra domain-template"
+        - "sra domain-validate"
+        - "sra doi-check"
+        - "sra benchmark-pmc"
+        - "sra evaluate-labels"
+        - "sra validation-pack"
+        - "sra adjudicate-labels"
+        - "sra benchmark-language"
+        - "sra domain-aggregate"
+        - "sra verify-science"
+        - "sra capabilities"
+        - "sra review"
+        - "sra prove-science"
+        - "sra verify-science-certificate"
+        - "sra verify-logic"
+        - "sra prepare-inspection"
+        - "sra benchmark-evidence"
+        - "sra verify-toolkit"
+        - "sra benchmark-errors"
+        - "sra error-label-template"
+        - "sra evaluate-errors"
+        - "Node.js adapter (npm install scientific-reasoning-auditor / npx sra)"
+        - "Python API imported from src/sra"
+        - "MCP adapter in mcp_server/"
+        - "Not sure"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: extras
+    attributes:
+      label: Which optional extras were installed
+      description: "The core package declares no required dependencies. Everything below comes from `[project.optional-dependencies]` in `pyproject.toml`."
+      multiple: true
+      options:
+        - "None — core install only"
+        - "pdf"
+        - "statistics"
+        - "logic"
+        - "mathematics"
+        - "units"
+        - "language"
+        - "citations"
+        - "causality"
+        - "research"
+        - "toolkit"
+        - "dev"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: "Operating system and Python version. Add the Node version for the Node.js adapter. CI runs Python 3.11, 3.12 and 3.15 with Node 18, 22 and 24."
+      placeholder: "Windows 11, CPython 3.12, Node 22"
+    validations:
+      required: true
+
+  - type: textarea
+    id: report-output
+    attributes:
+      label: Relevant JSON or Markdown report
+      description: The emitted report is usually what is needed to triage a finding. Redact manuscript text you are not allowed to share.
+      render: json
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the open and closed issues for this already.
+          required: true
+        - label: I read SECURITY.md and this is a defect, not a vulnerability.
+          required: true
+        - label: I removed API keys, tokens, credentials, private paths and unpublished manuscript text from anything I pasted.
+          required: true
