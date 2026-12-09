@@ -9,6 +9,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from sra import __version__
 from sra.document import ParsedDocument, load_document, without_fenced_code
 
 _DOI_PATTERN = re.compile(r"10\.\d{4,9}/[^\s<>\"']+", re.IGNORECASE)
@@ -52,7 +53,7 @@ def _lookup_crossref(doi: str, *, timeout: float = 8.0) -> dict:
         raise ValueError("timeout must be between 0.5 and 30 seconds.")
     url = "https://api.crossref.org/works/" + quote(doi, safe="")
     request = Request(url, headers={
-        "User-Agent": "scientific-reasoning-auditor/0.5 (metadata validation; https://github.com/Furox-Art/scientific-reasoning-auditor)",
+        "User-Agent": f"scientific-reasoning-auditor/{__version__} (metadata validation; https://github.com/Furox-Art/scientific-reasoning-auditor)",
         "Accept": "application/json",
     })
     opener = build_opener(_NoRedirect)
@@ -111,7 +112,7 @@ def _lookup_datacite(doi: str, *, timeout: float = 8.0) -> dict:
     """Fallback metadata lookup for DataCite-managed DOIs."""
     url = "https://api.datacite.org/dois/" + quote(doi, safe="")
     request = Request(url, headers={
-        "User-Agent": "scientific-reasoning-auditor/0.5 (metadata validation; https://github.com/Furox-Art/scientific-reasoning-auditor)",
+        "User-Agent": f"scientific-reasoning-auditor/{__version__} (metadata validation; https://github.com/Furox-Art/scientific-reasoning-auditor)",
         "Accept": "application/json",
     })
     try:

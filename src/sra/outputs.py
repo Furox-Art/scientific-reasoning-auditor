@@ -30,9 +30,11 @@ def write_new(
     newline: str | None = None,
 ) -> None:
     """Create ``path`` with ``content`` and refuse to replace an existing document."""
-    path.parent.mkdir(parents=True, exist_ok=True)
     try:
+        path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("x", encoding="utf-8", newline=newline) as stream:
             stream.write(content)
     except FileExistsError:
         parser.error(_MESSAGE.format(path=path))
+    except OSError as exc:
+        parser.error(f"Could not create output {path}: {exc}")

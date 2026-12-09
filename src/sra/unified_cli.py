@@ -63,7 +63,7 @@ def execute_review_command(args, parser, protect, same_document, review=review_m
         markdown = review_markdown(result, style=args.report_style)
         for target, content in zip(targets, (serialized, markdown), strict=False):
             write_new(parser, target, content)
-    except (OSError, ValueError, RuntimeError, TypeError, RecursionError) as exc:
+    except (OSError, ValueError, RuntimeError, TypeError, RecursionError, ArithmeticError) as exc:
         parser.error(f"Unified review could not complete ({type(exc).__name__}); check inputs and configuration.")
     print(f"Execution: {result['execution_status']}; not scientific quality or validity.")
     print(f"JSON: {targets[0].resolve()}")

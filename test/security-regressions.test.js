@@ -28,7 +28,7 @@ test('Python adapter does not import a shadow sra package from a caller CWD', as
 });
 
 test('capture mode imposes an output bound', async (t) => {
-  if (process.platform === 'win32') return;
+  if (process.platform === 'win32') { t.skip('POSIX-only fake interpreter'); return; }
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'sra-output-limit-'));
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
   const launcher = path.join(folder, 'sra-fake-python');
@@ -43,7 +43,7 @@ test('capture mode imposes an output bound', async (t) => {
 });
 
 test('interpreter discovery has a finite timeout', async (t) => {
-  if (process.platform === 'win32') return;
+  if (process.platform === 'win32') { t.skip('POSIX-only fake interpreter'); return; }
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'sra-probe-timeout-'));
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
   const launcher = path.join(folder, 'sra-hang-python');
@@ -74,7 +74,7 @@ test('PYTHONPATH via cwd or absolute folder cannot import a shadowed sra module'
 });
 
 test('Python adapter probes and launches in isolated mode, not only safe-path mode', async (t) => {
-  if (process.platform==='win32') return;
+  if (process.platform==='win32') { t.skip('POSIX-only fake interpreter'); return; }
   const folder=fs.mkdtempSync(path.join(os.tmpdir(),'sra-isolation-'));
   t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
   const fake=path.join(folder,'fake-interpreter');

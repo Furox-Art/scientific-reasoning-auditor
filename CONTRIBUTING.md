@@ -103,10 +103,10 @@ The Python version is declared in three places and must stay in lockstep:
 version, not the package version: it is recorded next to `auditor_version` in
 the provenance manifest and in the environment block hashed into the
 environment fingerprint, and it tracks the calculation rules rather than the
-package release. It is currently 0.10.1 while the package is 0.11.0.
+package release. It is currently 0.10.1 while the package is 0.11.1.
 
 The npm adapter has its own independent version in `package.json` (currently
-0.11.1). No automated lockstep check exists; verify by hand.
+0.11.1). The Node `test/version-lockstep.test.js` test and the Python lockstep regression tests compare these surfaces automatically.
 
 Record user-visible changes in `CHANGELOG.md` under `## [Unreleased]` using
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) headings.

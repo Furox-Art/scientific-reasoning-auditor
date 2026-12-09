@@ -10,6 +10,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from sra.json_utils import reject_duplicate_keys, reject_nonstandard_constant
 from sra.validation import _wilson
 
 
@@ -25,10 +26,11 @@ def aggregate_domain_reports(paths: list[str | Path]) -> dict:
     assessor_pairs = 0
     sources = []
     for path in paths:
-        raw = Path(path).read_bytes()
+        with Path(path).open("rb") as stream:
+            raw = stream.read(2_000_001)
         if len(raw) > 2_000_000:
             raise ValueError("Each validated domain report must be at most 2 MB.")
-        report = json.loads(raw)
+        report = json.loads(raw, object_pairs_hook=reject_duplicate_keys, parse_constant=reject_nonstandard_constant)
         if (not isinstance(report, dict)
                 or report.get("status") != "STRUCTURALLY_ACCEPTED_FOR_EXPERT_OVERSIGHT"
                 or report.get("blinded_template") is not True):

@@ -1,4 +1,5 @@
 import argparse
+import csv
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ from sra.domain_cohort import aggregate_domain_reports
 from sra.domain_evidence import PROFILES, audit_domain_file
 from sra.error_benchmark_cli import COMMANDS as ERROR_COMMANDS
 from sra.error_benchmark_cli import configure_error_commands, execute_error_command
+from sra.json_utils import load_json_bounded
 from sra.labeling import build_validation_pack, merge_adjudicated_labels
 from sra.logic_cli import configure_logic_commands, execute_logic_command
 from sra.model_client import request_single_model_review
@@ -98,6 +100,16 @@ def _same_document(left: Path, right: Path) -> bool:
         return left.resolve() == right.resolve()
 
 
+def _timeout_seconds(value: str) -> int:
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"invalid timeout value: {value!r}") from exc
+    if not 1 <= parsed <= 600:
+        raise argparse.ArgumentTypeError("timeout must be between 1 and 600 seconds")
+    return parsed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="sra", description="Audit scientific manuscript reasoning.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -127,7 +139,7 @@ def main() -> int:
     model_review.add_argument("--model", required=True, help="Model identifier accepted by the configured endpoint.")
     model_review.add_argument("--base-url", default="https://api.openai.com/v1", help="OpenAI-compatible API base URL.")
     model_review.add_argument("--api-key-env", default="OPENAI_API_KEY", help="Environment variable containing the API key.")
-    model_review.add_argument("--timeout", type=int, default=120, help="Request timeout in seconds.")
+    model_review.add_argument("--timeout", type=_timeout_seconds, default=120, help="Request timeout in seconds (1-600).")
     model_review.add_argument("--out", default="semantic-review-completed.json", help="Output JSON path.")
 
     paper = sub.add_parser("paper-review", help="Read all extracted paper text, explain it in detail, and critique scientific claims using a model.")
@@ -135,7 +147,7 @@ def main() -> int:
     paper.add_argument("--model", required=True, help="OpenAI-compatible model identifier.")
     paper.add_argument("--base-url", default="https://api.openai.com/v1")
     paper.add_argument("--api-key-env", default="OPENAI_API_KEY")
-    paper.add_argument("--timeout", type=int, default=120)
+    paper.add_argument("--timeout", type=_timeout_seconds, default=120)
     paper.add_argument("--chunk-chars", type=int, default=12000)
     paper.add_argument("--ocr-mode", choices=("off", "missing", "all"), default="missing")
     paper.add_argument("--ocr-languages", default="eng", help="Installed Tesseract language codes, e.g. eng+tur.")
@@ -312,7 +324,7 @@ def main() -> int:
                 max_rows=args.max_rows,
             )
             serialized = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
-        except (OSError, ValueError, TypeError, UnicodeError, SyntaxError, RecursionError) as exc:
+        except (OSError, ValueError, TypeError, UnicodeError, SyntaxError, RecursionError, csv.Error) as exc:
             parser.error(str(exc))
         write_new(parser, out, serialized)
         rates = result["conditional_detection"]
@@ -386,8 +398,7 @@ def main() -> int:
             elif args.command == "domain-template":
                 result = make_domain_template(load_document(args.input), args.discipline)
             else:
-                with Path(args.assessments).open("r", encoding="utf-8") as stream:
-                    completed = json.load(stream)
+                completed = load_json_bounded(args.assessments)
                 result = validate_domain_adjudication(
                     load_document(args.input), args.discipline, completed,
                 )

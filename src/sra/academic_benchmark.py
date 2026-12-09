@@ -103,7 +103,8 @@ def evaluate_arxiv_edit_pairs(
     """
     if type(max_rows) is not int or max_rows < 1 or max_rows > 100_000:
         raise ValueError("max_rows must be an integer from 1 to 100000.")
-    raw = Path(path).read_bytes()
+    with Path(path).open("rb") as stream:
+        raw = stream.read(MAX_CORPUS_BYTES + 1)
     if not raw or len(raw) > MAX_CORPUS_BYTES:
         raise ValueError("Corpus must be nonempty and at most 10 MB.")
     sha = hashlib.sha256(raw).hexdigest()

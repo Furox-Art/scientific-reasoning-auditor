@@ -5,7 +5,7 @@ from decimal import Decimal, DecimalException
 from pathlib import Path
 from typing import Any
 
-from sra.json_utils import reject_duplicate_keys
+from sra.json_utils import MAX_JSON_BYTES, reject_duplicate_keys
 
 
 def _finite_number(value: Any, field: str) -> float:
@@ -52,6 +52,10 @@ def _group(spec: dict, name: str) -> tuple[float, float, int]:
     n_value = item.get("n")
     if isinstance(n_value, bool) or not isinstance(n_value, int) or n_value < 2:
         raise ValueError(f"{name}.n must be an integer >= 2.")
+    try:
+        float(n_value)
+    except OverflowError:
+        raise ValueError(f"{name}.n exceeded the supported floating-point range") from None
     if sd < 0:
         raise ValueError(f"{name}.sd must be >= 0.")
     return mean, sd, n_value
@@ -370,7 +374,10 @@ def verify_welch_t_test(spec: dict[str, Any], input_sha256: str | None = None) -
 
 def verify_stats_file(path: str | Path) -> dict:
     file_path = Path(path).expanduser().resolve()
-    raw = file_path.read_bytes()
+    with file_path.open("rb") as stream:
+        raw = stream.read(MAX_JSON_BYTES + 1)
+    if len(raw) > MAX_JSON_BYTES:
+        raise ValueError(f"Statistics input exceeds the {MAX_JSON_BYTES} byte limit.")
     def reject_nonstandard_constant(token: str) -> None:
         raise ValueError(f"Non-standard JSON numeric constant {token!r} is not permitted.")
 

@@ -113,6 +113,8 @@ def request_single_model_review(template: dict[str, Any], manuscript: str, *,
         _max_output_tokens: int | None = None) -> dict[str, Any]:
     if template.get("review_mode") != "single":
         raise ValueError("Single-model API mode requires review_mode='single'.")
+    if isinstance(timeout, bool) or not isinstance(timeout, int) or not 1 <= timeout <= 600:
+        raise ValueError("timeout must be an integer between 1 and 600 seconds.")
     if not model.strip():
         raise ValueError("A model name is required.")
     if not isinstance(base_url, str) or not base_url or base_url != base_url.strip():

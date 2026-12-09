@@ -183,8 +183,10 @@ class LanguageBenchmarkTests(unittest.TestCase):
 
     def test_frozen_aggregated_real_paper_report_contains_no_raw_sentences(self):
         report_path = Path(__file__).resolve().parents[1] / "benchmarks/arxivedits_style_test_20261105.json"
-        if not report_path.is_file():
-            self.skipTest("External benchmark not yet materialized.")
+        self.assertTrue(
+            report_path.is_file(),
+            f"Frozen benchmark report is missing: {report_path}",
+        )
         report = json.loads(report_path.read_text())
         self.assertEqual(report["source_csv_sha256"], "6541dce4c7f82019e8f24dc0259a1a04e20dd853d87b465adeb1febc2cbf0220")
         self.assertEqual(report["rows_evaluated"], 200)

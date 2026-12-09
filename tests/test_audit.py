@@ -2,6 +2,7 @@ import io
 import json
 import math
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -228,8 +229,11 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(len(manifest["configuration_sha256"]), 64)
         self.assertEqual(len(manifest["environment_fingerprint"]), 64)
         self.assertEqual(manifest["ruleset_version"], "0.10.1")
-        self.assertEqual(manifest["auditor_version"], "0.11.0")
-        self.assertEqual(manifest["installed_package_version"], "0.11.0")
+        expected_version = tomllib.loads(
+            (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+        )["project"]["version"]
+        self.assertEqual(manifest["auditor_version"], expected_version)
+        self.assertEqual(manifest["installed_package_version"], expected_version)
         self.assertIn("source_code_revision", manifest)
         self.assertEqual(len(manifest["source_code_sha256"]), 64)
         self.assertIn("Python tests", manifest["source_code_hash_scope"])

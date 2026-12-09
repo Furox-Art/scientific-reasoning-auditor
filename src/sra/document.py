@@ -1,3 +1,4 @@
+import bisect
 import hashlib
 import re
 import tempfile
@@ -118,7 +119,8 @@ def _split_sections(text: str, allow_plain: bool = False) -> tuple[dict[str, str
     current_root_canonical = False
     for record in matches:
         heading, _, start = record
-        line = text[start:text.find("\n", start) if "\n" in text[start:] else len(text)]
+        newline_index = text.find("\n", start)
+        line = text[start:] if newline_index == -1 else text[start:newline_index]
         markdown = HEADING.match(line.rstrip("\r"))
         level = len(markdown.group(0).lstrip().split(" ", 1)[0]) if markdown else 0
         normalized = PLAIN_PREFIX.match(heading)
@@ -136,6 +138,7 @@ def _split_sections(text: str, allow_plain: bool = False) -> tuple[dict[str, str
     sections: dict[str, str] = {}
     start_lines: dict[str, int] = {}
     occurrences: dict[str, int] = {}
+    newline_positions = [match.start() for match in re.finditer("\n", text)]
 
     for index, (raw_name, content_start, _heading_start) in enumerate(matches):
         occurrences[raw_name] = occurrences.get(raw_name, 0) + 1
@@ -154,7 +157,7 @@ def _split_sections(text: str, allow_plain: bool = False) -> tuple[dict[str, str
         # Count preserved line breaks rather than adding sanitized lengths to
         # original source byte/character offsets.
         start_lines[name] = (
-            text.count("\n", 0, content_start)
+            bisect.bisect_left(newline_positions, content_start)
             + raw_section[:leading].count("\n")
             + 1
         )
@@ -203,7 +206,10 @@ def load_document(
 
         # Use the exact bounded bytes whose digest is recorded. Do not open the
         # user-controlled PDF path a second time when extracting the text layer.
-        reader = PdfReader(BytesIO(raw))
+        try:
+            reader = PdfReader(BytesIO(raw))
+        except Exception as exc:
+            raise ValueError(f"Invalid PDF document: {exc}") from exc
         page_count = len(reader.pages)
         if page_count > MAX_PDF_PAGES:
             raise ValueError("PDF exceeds the 500-page processing limit.")
@@ -225,8 +231,13 @@ def load_document(
                 try:
                     native = page.extract_text(extraction_mode="layout") or ""
                     layout_used = True
-                except (TypeError, ValueError):
-                    native = page.extract_text() or ""
+                except Exception:
+                    try:
+                        native = page.extract_text() or ""
+                    except Exception as exc:
+                        raise ValueError(
+                            f"Could not extract text from PDF page {number}: {exc}"
+                        ) from exc
                 text_for_page = native
                 ocr_chars = 0
                 method = "native"

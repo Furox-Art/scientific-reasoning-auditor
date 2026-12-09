@@ -17,7 +17,7 @@ bounded execution. It never executes automatically during manuscript review.
 
 Frozen structured-check evaluation now reports false alarms, missed errors,
 exclusions and abstentions against separately supplied labels through Python,
-CLI, Node and MCP. See [the evaluation contract](docs/ERROR_BENCHMARK.md).
+CLI, Node and MCP. See [the evaluation contract](docs/ERROR_BENCHMARK.md). The commands are `benchmark-errors`, `evaluate-errors`, `error-label-template`, and `benchmark-evidence` for the frozen evidence benchmark.
 Synthetic controls do not establish real-paper accuracy.
 
 A [frozen published-reference comparison](benchmarks/pilots/published-reference-20261116/README.md)
@@ -60,7 +60,7 @@ A research-software project for auditing the reasoning chain in scientific manus
 
 The software exposes reviewable reasoning risks with evidence locations and reproducibility metadata. It does not declare a manuscript scientifically true or false.
 
-## Current status: Python v0.11.0 / Node v0.11.1
+## Current status: Python v0.11.1 / Node v0.11.1
 
 The [local inspection toolkit](docs/DETERMINISTIC_TOOLKIT.md)
 integrates SymPy polynomial/calculus checks, Pint unit conversions, SciPy raw-data
@@ -88,7 +88,7 @@ study-type applicability, required evidence, available checks, source-bound
 execution references and explicit human/unsupported assessments. It covers broad
 review questions without claiming exhaustive coverage or scientific certification.
 
-Python 0.11.0 and Node adapter 0.11.1 include the source-bound review, deterministic
+Python 0.11.1 and Node adapter 0.11.1 include the source-bound review, deterministic
 toolkit, research/grouped methods and discrepancy-evaluation interfaces described
 above. Install the required optional Python extras for the requested backends.
 The GitHub source archive includes the MCP adapter, examples and offline reviewer
@@ -124,7 +124,7 @@ assumptions are unverified. The 0.9.0 historical baseline above is preserved;
 the new [distribution-table controls](benchmarks/pilots/statistical-context-20261116/protocol.md)
 test numerical behavior, not representative scientific accuracy.
 
-This release limits model API response memory use, validates reasoning-graph node/edge schema and endpoint types, rejects non-standard JSON constants in imported semantic reviews, and expands the reproducibility source hash to selected runtime, test, workflow, schema, adapter and build inputs. Statistical reports now state that pooled-SD Cohen's d and classical Hedges' g assume a common within-group variance model and are not heteroskedasticity-adjusted. CI covers Python 3.11 and 3.12, uses Node.js 24-compatible GitHub Actions, and pins each external action to a verified full commit SHA.
+This release limits model API response memory use, validates reasoning-graph node/edge schema and endpoint types, rejects non-standard JSON constants in imported semantic reviews, and expands the reproducibility source hash to selected runtime, test, workflow, schema, adapter and build inputs. Statistical reports now state that pooled-SD Cohen's d and classical Hedges' g assume a common within-group variance model and are not heteroskedasticity-adjusted. CI covers Python 3.11, 3.12 and 3.15 with Node 18, 22 and 24, uses Node.js 24-compatible GitHub Actions, and pins each external action to a verified full commit SHA.
 
 ### Detailed full-paper reading, explanation, and scientific critique (repository main)
 
@@ -321,6 +321,9 @@ Or call it from JavaScript:
     await createReviewTemplate("manuscript.md", { mode: "parallel" });
     await verifyStats("welch-input.json");
     await writingAudit("manuscript.md", { genre: "original-research", abstractMaxWords: 250 });
+    await proveScience("proof.json");
+    await verifyScienceCertificate("proof.json", "proof-certificate.json");
+    await benchmarkErrors("manifest.json");
 
 The functions return `{ code, signal, stdout, stderr }`. By default command output is inherited from the current terminal; pass `stdio: "pipe"` to capture output. The `reviewModel` function also accepts `model`, `baseUrl`, `apiKeyEnv`, `timeout` and `out` options. The Python engine remains the source of truth for audit behavior and output schemas.
 
@@ -335,9 +338,14 @@ exists and uses the configured GitHub Trusted Publisher.
 
 GitHub Releases also publish the adapter automatically. A stable release tagged
 `v<package.json version>` (for example v0.11.1) publishes it through this
-workflow, while a project-line release tagged `v<pyproject version>` (for
-example v0.11.0) skips the npm publish with a notice. The npm-v<version> tag
-path above still works for adapter-only releases.
+workflow; while the Python and npm versions match, a project-line release
+tagged `v<pyproject version>` (also v0.11.1 today) takes the same path. A tag
+matching neither version fails the workflow with a mismatch error. The
+npm-v<version> tag path above still works for adapter-only releases.
+
+## PyPI releases
+
+Pushing a `v<pyproject version>` tag whose commit is reachable from `origin/main` triggers `publish.yml`: it verifies the tag matches `pyproject.toml`, builds the wheel and sdist, and publishes to PyPI via Trusted Publishing (OIDC). Tags not reachable from `origin/main` are refused.
 
 ## Run manuscript audit
 
@@ -424,7 +432,7 @@ Each reported value is compared with the independently calculated value using th
 
 ## Expanded validation tools
 
-### Five independently calculated statistics
+### Six independently calculated statistics
 
 The `sra verify-stats` command now supports:
 
@@ -764,7 +772,7 @@ Parsing improvements can change extracted claims, node IDs and reasoning-graph f
 
 Release tags are permitted to publish only if the tagged commit is reachable from `origin/main`; both PyPI and npm workflows enforce this ancestry before build or publishing. This repository-side guard complements, but does not replace, GitHub protected tags and release-environment approval.
 
-### Readable English reports (Python 0.11.0 / npm 0.11.1)
+### Readable English reports (Python 0.11.1 / npm 0.11.1)
 
 Unified review now defaults to a concise English report. Use
 `sra review paper.md --report-style technical --out reports/review` for the full
@@ -804,3 +812,7 @@ It produces conditional conclusions, counter-worlds, explanation bases and
 recheckable certificates without an SMT solver or LLM. This is a standalone
 bounded formal engine, not general scientific-truth certification.
 See [language, bounds and certificate semantics](docs/SCIENCE_KERNEL.md).
+
+## License and citation
+
+MIT — see [LICENSE](LICENSE). Cite this software using [CITATION.cff](CITATION.cff). See also [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

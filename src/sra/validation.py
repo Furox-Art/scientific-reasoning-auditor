@@ -11,6 +11,12 @@ import math
 import re
 from pathlib import Path
 
+from sra.json_utils import (
+    MAX_JSON_BYTES,
+    reject_duplicate_keys,
+    reject_nonstandard_constant,
+)
+
 
 def _wilson(successes: int, trials: int) -> list[float] | None:
     if trials == 0:
@@ -39,10 +45,24 @@ def _metrics(counts: dict[str, int]) -> dict:
 
 
 def evaluate_blinded_labels(benchmark_path: str | Path, labels_path: str | Path) -> dict:
-    benchmark_bytes = Path(benchmark_path).read_bytes()
-    labels_bytes = Path(labels_path).read_bytes()
-    benchmark = json.loads(benchmark_bytes)
-    labels = json.loads(labels_bytes)
+    with Path(benchmark_path).open("rb") as stream:
+        benchmark_bytes = stream.read(MAX_JSON_BYTES + 1)
+    if len(benchmark_bytes) > MAX_JSON_BYTES:
+        raise ValueError("Benchmark input exceeds the size limit.")
+    with Path(labels_path).open("rb") as stream:
+        labels_bytes = stream.read(MAX_JSON_BYTES + 1)
+    if len(labels_bytes) > MAX_JSON_BYTES:
+        raise ValueError("Labels input exceeds the size limit.")
+    benchmark = json.loads(
+        benchmark_bytes,
+        object_pairs_hook=reject_duplicate_keys,
+        parse_constant=reject_nonstandard_constant,
+    )
+    labels = json.loads(
+        labels_bytes,
+        object_pairs_hook=reject_duplicate_keys,
+        parse_constant=reject_nonstandard_constant,
+    )
     if not isinstance(benchmark, dict) or not isinstance(labels, dict):
         raise ValueError("Benchmark and labels must be JSON objects.")
     if benchmark.get("kind") != "unlabeled_real_paper_smoke_test":

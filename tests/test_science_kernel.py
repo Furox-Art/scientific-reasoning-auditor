@@ -195,8 +195,11 @@ class ScienceKernelTests(unittest.TestCase):
         self.assertEqual(report['universe_worlds'],65536)
         self.assertEqual(report['claims'][0]['supporting_models'],32768)
 
-    @unittest.skipUnless(importlib.util.find_spec('z3'), 'Optional Z3 cross-check not installed')
     def test_seeded_boolean_problems_match_external_z3(self):
+        self.assertIsNotNone(
+            importlib.util.find_spec('z3'),
+            'z3-solver is required for the seeded cross-checks; install the logic extra',
+        )
         import z3
         rng=random.Random(771)
         def formula(depth):

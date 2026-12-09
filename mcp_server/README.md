@@ -23,6 +23,11 @@ It does **not** modify the SRA rules or make scientific truth judgments.
 | `verify_toolkit` | bounded math/units/data/candidate JSON, optional manuscript content | None; local SymPy/Pint/SciPy/spaCy/RapidFuzz, separate findings |
 | `prepare_inspection` | manuscript content, format, encoding | None; source-located candidates and bounded proposed specifications, never executed automatically |
 | `review_manuscript` | manuscript, `study_type`, `disciplines`, optional structured JSON strings, consent flags | Offline by default; DOI/model calls require both caller and host opt-in |
+| `benchmark_errors` | frozen JSON cohort manifest | None |
+| `error_label_template` | frozen JSON cohort manifest | None |
+| `evaluate_errors` | manifest, predictions and labels JSON | None |
+| `prove_science` | structured proof spec JSON | None |
+| `verify_science_certificate` | proof spec and certificate JSON | None |
 
 `logic_spec_json` optionally supplies source-bound Z3 formulas to `review_manuscript`.
 `toolkit_spec_json` optionally supplies the [local inspection toolkit](../docs/DETERMINISTIC_TOOLKIT.md)

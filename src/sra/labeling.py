@@ -13,6 +13,12 @@ from pathlib import Path
 from typing import Any
 
 from sra.benchmark import _PMCPATTERN, _get_article
+from sra.json_utils import (
+    MAX_JSON_BYTES,
+    load_json_bounded,
+    reject_duplicate_keys,
+    reject_nonstandard_constant,
+)
 
 _WORKSHEET_KIND = "blinded_validation_worksheet"
 _PACK_KIND = "blinded_validation_pack"
@@ -20,8 +26,15 @@ _HEX = frozenset("0123456789abcdef")
 
 
 def _load_benchmark(path: str | Path) -> tuple[bytes, list[dict[str, Any]]]:
-    raw = Path(path).read_bytes()
-    data = json.loads(raw)
+    with Path(path).open("rb") as stream:
+        raw = stream.read(MAX_JSON_BYTES + 1)
+    if len(raw) > MAX_JSON_BYTES:
+        raise ValueError("Benchmark input exceeds the size limit.")
+    data = json.loads(
+        raw,
+        object_pairs_hook=reject_duplicate_keys,
+        parse_constant=reject_nonstandard_constant,
+    )
     if not isinstance(data, dict) or data.get("kind") != "unlabeled_real_paper_smoke_test":
         raise ValueError("Expected an SRA PMC smoke-test report.")
     entries = data.get("paper_results")
@@ -111,7 +124,11 @@ def build_validation_pack(
 
     manual_sha = None
     if manual_path is not None:
-        manual_text = Path(manual_path).read_text(encoding="utf-8")
+        with Path(manual_path).open("rb") as stream:
+            manual_bytes = stream.read(MAX_JSON_BYTES + 1)
+        if len(manual_bytes) > MAX_JSON_BYTES:
+            raise ValueError("Coding manual exceeds the size limit.")
+        manual_text = manual_bytes.decode("utf-8")
         if not manual_text.strip():
             raise ValueError("Coding manual is empty.")
         manual_sha = hashlib.sha256(manual_text.encode("utf-8")).hexdigest()
@@ -194,8 +211,7 @@ def build_validation_pack(
 
 
 def _load_sheet(path: str | Path, benchmark_sha: str) -> tuple[str, list[str], list[dict[str, Any]]]:
-    raw = Path(path).read_bytes()
-    data = json.loads(raw)
+    data = load_json_bounded(path)
     if not isinstance(data, dict) or data.get("kind") != _WORKSHEET_KIND:
         raise ValueError("Expected a blinded validation worksheet.")
     if data.get("benchmark_sha256") != benchmark_sha:
@@ -240,7 +256,7 @@ def _load_adjudications(
     reviewer_ids: list[str],
     expected: list[tuple[str, str]],
 ) -> tuple[str, dict[tuple[str, str], bool]]:
-    data = json.loads(Path(path).read_bytes())
+    data = load_json_bounded(path)
     if not isinstance(data, dict):
         raise ValueError("Adjudication file must be a JSON object.")
     adjudicator_id = data.get("adjudicator_id")

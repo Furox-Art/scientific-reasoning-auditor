@@ -95,7 +95,7 @@ def _invoke(task: Any) -> dict[str, Any]:
         return {"ok": False, "error": "BUSY", "message": "Two analyses are running; retry later."}
     try:
         return _bounded({"ok": True, "result": task()})
-    except (ValueError, TypeError, UnicodeError, json.JSONDecodeError) as exc:
+    except (ValueError, TypeError, UnicodeError, json.JSONDecodeError, ArithmeticError) as exc:
         return {"ok": False, "error": "INVALID_INPUT", "message": str(exc).splitlines()[0][:240]}
     except (OSError, RuntimeError, KeyError) as exc:
         return {"ok": False, "error": "PROCESSING_FAILED",

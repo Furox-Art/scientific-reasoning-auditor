@@ -50,3 +50,20 @@ test('the npm adapter version is a plain MAJOR.MINOR.PATCH version', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   numericTriple(manifest.version, 'package.json version');
 });
+
+test('package and citation versions match pyproject', () => {
+  const pyproject = fs.readFileSync(path.join(ROOT, 'pyproject.toml'), 'utf8');
+  const versionMatch = pyproject.match(/^version = "([^"]+)"$/m);
+  assert.ok(versionMatch, 'pyproject.toml must declare a [project] version');
+  const engine = versionMatch[1];
+  const initSource = fs.readFileSync(path.join(ROOT, 'src/sra/__init__.py'), 'utf8');
+  assert.ok(
+    initSource.includes(`__version__ = "${engine}"`),
+    `src/sra/__init__.py must declare __version__ = "${engine}" to match pyproject.toml`,
+  );
+  const citation = fs.readFileSync(path.join(ROOT, 'CITATION.cff'), 'utf8');
+  const citationVersions = [...citation.matchAll(/^\s*version:\s*["']?([^\s"']+)["']?\s*$/gm)].map(
+    (match) => match[1],
+  );
+  assert.deepEqual(citationVersions, [engine, engine]);
+});

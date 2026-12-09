@@ -1,6 +1,26 @@
 """Strict JSON utilities shared by manuscript input and model response paths."""
 import json
 from decimal import Decimal
+from pathlib import Path
+
+MAX_JSON_BYTES = 32 * 1024 * 1024
+
+
+def reject_nonstandard_constant(token: str) -> None:
+    raise ValueError(f"Non-standard JSON numeric constant {token!r} is not permitted.")
+
+
+def load_json_bounded(path: str | Path, *, max_bytes: int = MAX_JSON_BYTES):
+    """Read at most ``max_bytes`` from ``path`` and parse strict JSON."""
+    with Path(path).expanduser().open("rb") as stream:
+        raw = stream.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise ValueError(f"JSON input exceeds the {max_bytes} byte limit.")
+    return json.loads(
+        raw.decode("utf-8-sig"),
+        object_pairs_hook=reject_duplicate_keys,
+        parse_constant=reject_nonstandard_constant,
+    )
 
 
 def canonical_json(value, depth=0):

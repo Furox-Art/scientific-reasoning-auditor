@@ -31,7 +31,7 @@ function fakeInterpreter(t, version, status) {
 }
 
 test('an outdated Python engine is refused with an upgrade instruction', async (t) => {
-  if (process.platform === 'win32') return;
+  if (process.platform === 'win32') { t.skip('POSIX-only fake interpreter'); return; }
   const launcher = fakeInterpreter(t, '0.1.1', 2);
   await assert.rejects(
     sra.run(['--help'], { stdio: 'pipe', env: { SRA_PYTHON: launcher } }),
@@ -45,7 +45,7 @@ test('an outdated Python engine is refused with an upgrade instruction', async (
 });
 
 test('a Python engine at the floor is accepted', async (t) => {
-  if (process.platform === 'win32') return;
+  if (process.platform === 'win32') { t.skip('POSIX-only fake interpreter'); return; }
   const launcher = fakeInterpreter(t, '0.11.0', 0);
   const out = await sra.run(['--help'], { stdio: 'pipe', env: { SRA_PYTHON: launcher } });
   assert.equal(out.code, 0);

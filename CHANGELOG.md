@@ -282,7 +282,7 @@ neither decides which analysis was run.
 
 - Release tests install the package in editable mode (`dc835a5`).
 
-[Unreleased]: https://github.com/Furox-Art/scientific-reasoning-auditor/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/Furox-Art/scientific-reasoning-auditor/compare/v0.11.0...HEAD
 [0.9.0]: https://github.com/Furox-Art/scientific-reasoning-auditor/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Furox-Art/scientific-reasoning-auditor/releases/tag/v0.8.0
 [0.7.1]: https://github.com/Furox-Art/scientific-reasoning-auditor/releases/tag/v0.7.1

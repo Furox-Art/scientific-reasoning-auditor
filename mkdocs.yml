@@ -42,3 +42,21 @@ nav:
   - Home: index.md
   - "Academic language benchmark": ACADEMIC_LANGUAGE_BENCHMARK.md
   - "Domain expert protocol": DOMAIN_EXPERT_PROTOCOL.md
+  - "Explicit offline analysis replay": ANALYSIS_REPLAY.md
+  - "Check inventory": CHECK_INVENTORY.md
+  - "Cross-disciplinary review (source checkout)": CROSS_DISCIPLINARY_REVIEW.md
+  - "Dependent-data calculations and missing-outcome sensitivity": DEPENDENT_DATA.md
+  - "Deterministic formal logic verification: Z3 integration design": DETERMINISTIC_LOGIC.md
+  - "Local deterministic inspection toolkit": DETERMINISTIC_TOOLKIT.md
+  - "Deterministic scientific-error evaluation": ERROR_BENCHMARK.md
+  - "Independent error-review collection": ERROR_COLLECTION.md
+  - "Bounded evidence checks": EVIDENCE_CHECKS.md
+  - "Grouped-effects models, enumerated bootstrap and cluster planning": GROUPED_METHODS.md
+  - "Cross-disciplinary review implementation validation": IMPLEMENTATION_VALIDATION_20261112.md
+  - "Inspection expansion: areas 1–6": INSPECTION_EXPANSION.md
+  - "Scoped scientific-method audits": METHOD_AUDITS.md
+  - "Report presentation": REPORT_STYLE.md
+  - "Research-method inspection": RESEARCH_METHODS.md
+  - "Rule ablation (synthetic)": RULE_ABLATION.md
+  - "SRA scientific proof kernel": SCIENCE_KERNEL.md
+  - "Scientific criteria coverage": SCIENTIFIC_CRITERIA.md

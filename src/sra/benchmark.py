@@ -15,6 +15,11 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from sra.audit import audit_file
+from sra.json_utils import (
+    MAX_JSON_BYTES,
+    reject_duplicate_keys,
+    reject_nonstandard_constant,
+)
 from sra.writing import audit_academic_writing
 
 _PMCPATTERN = re.compile(r"PMC[1-9][0-9]{4,9}$")
@@ -98,8 +103,15 @@ def run_pmc_benchmark(manifest_path: str | Path, *, online: bool = False,
         raise ValueError("PMC network retrieval requires explicit --online.")
     if type(limit) is not int or not 1 <= limit <= 200:
         raise ValueError("limit must be an integer between 1 and 200.")
-    raw = Path(manifest_path).read_bytes()
-    manifest = json.loads(raw)
+    with Path(manifest_path).expanduser().open("rb") as stream:
+        raw = stream.read(MAX_JSON_BYTES + 1)
+    if len(raw) > MAX_JSON_BYTES:
+        raise ValueError(f"JSON input exceeds the {MAX_JSON_BYTES} byte limit.")
+    manifest = json.loads(
+        raw.decode("utf-8-sig"),
+        object_pairs_hook=reject_duplicate_keys,
+        parse_constant=reject_nonstandard_constant,
+    )
     if not isinstance(manifest, dict) or not isinstance(manifest.get("pmcids"), list):
         raise ValueError("Manifest must be a JSON object with a pmcids list.")
     ids = manifest["pmcids"][:limit]
