@@ -1,20 +1,5 @@
 # Changelog
 
-## 0.11.0 — 2026-11-17
-
-- Read manuscript bytes in bounded 64 KiB pieces to avoid allocating the full input cap for small files under memory pressure; retain the 32 MiB plus-one oversize guard.
-
-- Add an own standalone finite-model/exact-rational-interval proof kernel with counter-worlds, deletion-minimal explanations, source anchors and a separate scalar certificate verifier. Expose Python, CLI, Node and MCP interfaces without external solver/model dependencies.
-
-- Strengthen method audits with explicit quote offsets/ambiguous-occurrence abstention, selected comparator/reference coverage, and optional conservative normal-model confidence bounds for paired measurement limits.
-
-- Add four scoped method audits: supplied contribution-feature comparisons, search-record consistency, paired measurement agreement and question/method target alignment. Preserve overall adequacy abstentions and source evidence; toolkit adapter is bounded-toolkit-5.
-
-- Default unified Markdown reports to concise English with explicit execution states and a compact criteria worksheet. Preserve module evidence, numerical results and uncertainty; retain the full technical presentation as an option.
-- Add CLI `--report-style`, Python `review_markdown(..., style=...)`, Node `reportStyle`, and opt-in MCP `report_style` / `readable_report`. JSON calculations and manuscripts are unchanged.
-- Raise the npm adapter's Python engine floor to 0.11.0 for the new CLI option. The adapter version is 0.4.0. Calculation rules remain 0.10.1.
-
-
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
@@ -25,6 +10,13 @@ The Python package (`scientific-reasoning-auditor`) and the Node.js adapter
 
 ## [Unreleased]
 
+No unreleased changes yet.
+
+## [0.11.1] - 2026-12-09
+
+- Bounded strict JSON loaders and bounded ledger stores: oversized inputs are
+  rejected by byte budget instead of being loaded whole; PDF load errors are
+  wrapped, and timeout/count validation is enforced.
 - Every CLI report file is now created exclusively: a preexisting file, symlink
   or hardlink at `--out` (or at either file of a `.json`/`.md` prefix pair) is
   refused before any read, network request or write, so an earlier report, an
@@ -46,12 +38,26 @@ The Python package (`scientific-reasoning-auditor`) and the Node.js adapter
   to transparent abstention because they share the undeclared-choice numeric signature).
   Retrospective in-sample tuning on a psychology-only cohort; the frozen 0.9.0 first
   run is preserved unchanged. See benchmarks/reference_abstention_remeasurement_20261120.
-- README current status aligned to Python 0.11.0 / Node 0.4.0; prospective blinded
+- README current status aligned to Python 0.11.1 / Node adapter 0.11.1; prospective blinded
   human validation explicitly marked PENDING (cannot be performed by the software).
   No new human labels, prospective or multi-field accuracy claim is made.
-- Maintenance release of the Node.js adapter only: `package.json` moves to 0.11.1
-  with no behaviour, API or dependency change, and the Python package stays at
-  0.11.0. Adapter version references in README, CONTRIBUTING and docs were aligned.
+- Python package and Node adapter move to 0.11.1 in lockstep (`pyproject.toml` and
+  `package.json` aligned). Adapter version references in README, CONTRIBUTING
+  and docs were aligned.
+
+## 0.11.0 — 2026-11-17
+
+- Read manuscript bytes in bounded 64 KiB pieces to avoid allocating the full input cap for small files under memory pressure; retain the 32 MiB plus-one oversize guard.
+
+- Add an own standalone finite-model/exact-rational-interval proof kernel with counter-worlds, deletion-minimal explanations, source anchors and a separate scalar certificate verifier. Expose Python, CLI, Node and MCP interfaces without external solver/model dependencies.
+
+- Strengthen method audits with explicit quote offsets/ambiguous-occurrence abstention, selected comparator/reference coverage, and optional conservative normal-model confidence bounds for paired measurement limits.
+
+- Add four scoped method audits: supplied contribution-feature comparisons, search-record consistency, paired measurement agreement and question/method target alignment. Preserve overall adequacy abstentions and source evidence; toolkit adapter is bounded-toolkit-5.
+
+- Default unified Markdown reports to concise English with explicit execution states and a compact criteria worksheet. Preserve module evidence, numerical results and uncertainty; retain the full technical presentation as an option.
+- Add CLI `--report-style`, Python `review_markdown(..., style=...)`, Node `reportStyle`, and opt-in MCP `report_style` / `readable_report`. JSON calculations and manuscripts are unchanged.
+- Raise the npm adapter's Python engine floor to 0.11.0 for the new CLI option. The adapter version is 0.4.0. Calculation rules remain 0.10.1.
 
 ## [0.10.0] - 2026-11-16
 

@@ -288,6 +288,7 @@ To work from source:
     cd scientific-reasoning-auditor
     python3 -m venv .venv
     source .venv/bin/activate
+    # Windows PowerShell: .\.venv\Scripts\Activate.ps1
     python -m pip install -e ".[statistics]"
 
 For PDF input:
@@ -304,7 +305,9 @@ Then install the Node.js adapter in your project:
 
     npm install scientific-reasoning-auditor
 
-The npm package requires Node.js 18+ and Python 3.11+ with the Python package available to the selected interpreter. It has no npm runtime dependencies and performs no network requests or package installation itself. Set `SRA_PYTHON` to the Python executable when the engine is installed in a non-default environment. For safety, the Node adapter launches Python in isolated mode (`-I`) and clears inherited/per-call `PYTHONPATH`, excluding user-site packages and untrusted working-directory modules. Install the engine in the selected interpreter or virtual environment rather than relying on `PYTHONPATH` or `pip install --user`.
+The npm package requires Node.js 18+ and Python 3.11+ with the Python package
+available to the selected interpreter; the adapter additionally requires the
+Python engine at version 0.11.0 or newer. It has no npm runtime dependencies and performs no network requests or package installation itself. Set `SRA_PYTHON` to the Python executable when the engine is installed in a non-default environment. For safety, the Node adapter launches Python in isolated mode (`-I`) and clears inherited/per-call `PYTHONPATH`, excluding user-site packages and untrusted working-directory modules. Install the engine in the selected interpreter or virtual environment rather than relying on `PYTHONPATH` or `pip install --user`.
 
 Use the CLI after installation:
 
@@ -315,7 +318,7 @@ Use the CLI after installation:
 
 Or call it from JavaScript:
 
-    const { audit, createReviewTemplate, verifyStats, writingAudit } = require("scientific-reasoning-auditor");
+    const { audit, createReviewTemplate, verifyStats, writingAudit, proveScience, verifyScienceCertificate, benchmarkErrors } = require("scientific-reasoning-auditor");
 
     await audit("manuscript.md", { out: "reports/manuscript" });
     await createReviewTemplate("manuscript.md", { mode: "parallel" });
@@ -340,8 +343,11 @@ GitHub Releases also publish the adapter automatically. A stable release tagged
 `v<package.json version>` (for example v0.11.1) publishes it through this
 workflow; while the Python and npm versions match, a project-line release
 tagged `v<pyproject version>` (also v0.11.1 today) takes the same path. A tag
-matching neither version fails the workflow with a mismatch error. The
-npm-v<version> tag path above still works for adapter-only releases.
+matching neither version fails the workflow with a mismatch error; a
+prerelease GitHub Release is skipped by the gate, and if the Python and npm
+versions diverge, a `v<pyproject version>` release skips npm publication
+without failing. The npm-v<version> tag path above still works for
+adapter-only releases.
 
 ## PyPI releases
 
@@ -749,8 +755,10 @@ formula extraction and expert-rated precision/recall are not established.
 
 ## Development
 
+    python -m pip install -e ".[pdf,statistics,logic,toolkit,research,dev]"
     python -m coverage run --source=src/sra -m unittest discover -s tests -v
     python -m coverage report --fail-under=100
+    npm test
 
 ## Safety and scope
 
@@ -772,7 +780,7 @@ Parsing improvements can change extracted claims, node IDs and reasoning-graph f
 
 Release tags are permitted to publish only if the tagged commit is reachable from `origin/main`; both PyPI and npm workflows enforce this ancestry before build or publishing. This repository-side guard complements, but does not replace, GitHub protected tags and release-environment approval.
 
-### Readable English reports (Python 0.11.1 / npm 0.11.1)
+### Readable English reports (since Python 0.11.0)
 
 Unified review now defaults to a concise English report. Use
 `sra review paper.md --report-style technical --out reports/review` for the full
