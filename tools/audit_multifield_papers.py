@@ -215,7 +215,8 @@ def normalize(raw, doi):
 
 
 def sources():
-    selection = json.loads((FOLDER / "selection.json").read_bytes())
+    selection_raw = (FOLDER / "selection.json").read_bytes()
+    selection = json.loads(selection_raw)
     records = []
     for row in selection["selected"]:
         doi = row["id"]
@@ -243,7 +244,7 @@ def sources():
         print(json.dumps(dict(doi=doi, stratum=row["stratum"], status=record["status"],
                               text_bytes=record.get("text_bytes"), failure=record.get("failure"))), flush=True)
     save(FOLDER / "sources.json", encoded(dict(
-        selection_sha256=sha((FOLDER / "selection.json").read_bytes()), papers=records)))
+        selection_sha256=sha(selection_raw), papers=records)))
 
 
 def stable(report):
@@ -288,13 +289,16 @@ def execute_paper(row, out):
         options = dict(disciplines=[row["stratum"]], study_type="unknown",
                        style_language="none", prepare_inputs=True, online=False)
         report = review_document(document, **options)
-        save(out / "papers" / (name + ".json"), encoded(report))
+        report_bytes = encoded(report)
+        save(out / "papers" / (name + ".json"), report_bytes)
         save(out / "papers" / (name + ".md"), review_markdown(report).encode("utf-8"))
-        item.update(source_sha256=document.sha256, first_report_sha256=sha(encoded(report)))
+        item.update(source_sha256=document.sha256, first_report_sha256=sha(report_bytes))
         repeated = review_document(document, **options)
-        save(out / "repeated" / (name + ".json"), encoded(repeated))
-        equal = stable(report) == stable(repeated)
-        item.update(repeat_equal=equal, repeat_report_sha256=sha(encoded(repeated)))
+        repeated_bytes = encoded(repeated)
+        save(out / "repeated" / (name + ".json"), repeated_bytes)
+        stable_report = stable(report)
+        equal = stable_report == stable(repeated)
+        item.update(repeat_equal=equal, repeat_report_sha256=sha(repeated_bytes))
         matrix = report["criteria_matrix"]
         if any(c["scientific_verdict"] != "NOT_ASSESSED" for c in matrix["criteria"]):
             raise ValueError("Unexpected scientific verdict in execution-only audit.")
@@ -307,7 +311,7 @@ def execute_paper(row, out):
             preparation_candidates=dict(Counter(c["kind"] for c in preparation.get("candidates", []))),
             suggested_checks=sum(c.get("suggested_check") is not None for c in preparation.get("candidates", [])),
             module_states={k: v["status"] for k, v in report["modules"].items()},
-            semantic_report_sha256=sha(encoded(stable(report))))
+            semantic_report_sha256=sha(encoded(stable_report)))
         template = make_domain_template(document, row["stratum"])
         save(out / "blank-review-forms" / (name + ".json"), encoded(template))
         if not equal:
@@ -338,7 +342,8 @@ def run(out):
         raise ValueError("Frozen selection differs from reproducible sampling.")
     if sha((FOLDER / "protocol.md").read_bytes()) != selection["protocol_sha256"]:
         raise ValueError("Frozen protocol changed.")
-    inventory = json.loads((FOLDER / "sources.json").read_bytes())
+    sources_raw = (FOLDER / "sources.json").read_bytes()
+    inventory = json.loads(sources_raw)
     if inventory["selection_sha256"] != sha(selection_raw):
         raise ValueError("Source inventory refers to another selection.")
     expected = [(r["id"], r["stratum"]) for r in selection["selected"]]
@@ -361,7 +366,7 @@ def run(out):
     summary = dict(schema_version="multifield-execution/1.0", engine_version=sra.__version__,
         python=platform.python_version(), platform=platform.platform(),
         protocol_sha256=selection["protocol_sha256"], selection_sha256=sha(selection_raw),
-        inventory_sha256=sha((FOLDER / "sources.json").read_bytes()),
+        inventory_sha256=sha(sources_raw),
         producer_sha256=sha(Path(__file__).read_bytes()), runtime_source_files=runtime,
         clarification_sha256=sha((FOLDER / "normalization-and-replay-clarification.md").read_bytes()),
         semantic_comparison="Exact findings/results/hashes; only enumerated timestamps/display paths excluded. Raw reports retained.",
