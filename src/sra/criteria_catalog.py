@@ -1,7 +1,10 @@
 """Original, extensible manuscript-review questions; not an official checklist."""
 import hashlib
 import json
+from copy import deepcopy
 from dataclasses import asdict, dataclass
+from functools import lru_cache
+from typing import Any
 
 STUDY_TYPES = ('unknown', 'quantitative', 'qualitative', 'computational',
                'theoretical', 'systematic-review', 'narrative-review', 'mixed')
@@ -272,8 +275,8 @@ def canonical_hash(value):
                                      allow_nan=False, separators=(',', ':')).encode('utf-8')).hexdigest()
 
 
-def criteria_catalog():
-    """Return detached JSON data; mutation never changes the catalog or its hash."""
+@lru_cache(maxsize=1)
+def _built_catalog() -> dict[str, Any]:
     result = {'schema_version': 'scientific-criteria-catalog/1.0',
               'scope': 'Original extensible review catalog; not exhaustive or official guideline certification.',
               'support_levels': list(SUPPORT_LEVELS), 'applicability_states': list(APPLICABILITY),
@@ -281,3 +284,8 @@ def criteria_catalog():
               'criteria': json.loads(json.dumps([asdict(row) for row in CATALOG]))}
     result['catalog_sha256'] = canonical_hash(result)
     return result
+
+
+def criteria_catalog():
+    """Return detached JSON data; mutation never changes the catalog or its hash."""
+    return deepcopy(_built_catalog())

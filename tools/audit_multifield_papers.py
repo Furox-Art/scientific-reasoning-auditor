@@ -327,10 +327,11 @@ def run(out):
         raise FileExistsError("Choose a fresh output directory; first runs are immutable.")
     selection_raw = (FOLDER / "selection.json").read_bytes()
     selection = json.loads(selection_raw)
-    pages = [json.loads((FOLDER / "frame" / f"page-{p['start']:04d}.json").read_bytes())
-             for p in selection["raw_pages"]]
-    for p in selection["raw_pages"]:
-        if sha((FOLDER / "frame" / f"page-{p['start']:04d}.json").read_bytes()) != p["sha256"]:
+    raw_pages = [(FOLDER / "frame" / f"page-{p['start']:04d}.json").read_bytes()
+                 for p in selection["raw_pages"]]
+    pages = [json.loads(raw) for raw in raw_pages]
+    for raw, p in zip(raw_pages, selection["raw_pages"], strict=True):
+        if sha(raw) != p["sha256"]:
             raise ValueError("Frozen frame bytes changed.")
     rebuilt = select(pages)
     if rebuilt["selected"] != selection["selected"] or rebuilt["records"] != selection["records"]:
